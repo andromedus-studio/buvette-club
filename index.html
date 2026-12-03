@@ -21,6 +21,13 @@
       nav button svg { width: 30px; height: 30px; }
       main { padding: 16px; max-width: 900px; margin: 0 auto; }
       .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+      @media (max-width: 700px) {
+        .grille { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px; }
+        .carre { border-radius: 12px; gap: 2px; padding: 6px 4px; }
+        .carre .ico { height: 48px; }
+        .carre .nom { font-size: 13px; }
+        .carre .info { font-size: 10px; }
+      }
       .carre { aspect-ratio: 1; background: #fff; border: 2px solid #e5e5e5; border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; font: inherit; transition: transform .05s, border-color .1s; }
       .carre:active { transform: scale(.95); }
       .carre:hover:not(:disabled) { border-color: #FFD500; box-shadow: 0 2px 8px rgba(255,213,0,.5); }
