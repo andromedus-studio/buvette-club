@@ -241,16 +241,25 @@
       var rapportVu = null; // id du rapport affiché
       var toastTimer = null;
 
+      function validerEtat(d) {
+        if (!d || typeof d !== "object" || !Array.isArray(d.produits) || d.produits.length === 0) {
+          return null; // données absentes ou corrompues → valeurs par défaut
+        }
+        if (!Array.isArray(d.mouvements)) d.mouvements = [];
+        if (!Array.isArray(d.bilans)) d.bilans = [];
+        if (typeof d.caisse !== "number" || isNaN(d.caisse)) d.caisse = 0;
+        return d;
+      }
+
       function charger() {
         try {
           var brut = localStorage.getItem(CLE);
           if (brut) {
-            var d = JSON.parse(brut);
-            if (!d.bilans) d.bilans = [];
-            return d;
+            var d = validerEtat(JSON.parse(brut));
+            if (d) return d;
           }
         } catch (e) {}
-        return { produits: PRODUITS_DEFAUT, mouvements: [], caisse: 0, bilans: [] };
+        return { produits: JSON.parse(JSON.stringify(PRODUITS_DEFAUT)), mouvements: [], caisse: 0, bilans: [] };
       }
       function sauver() {
         sauverLocal();
@@ -593,8 +602,8 @@
               fb.db.ref("buvette/etat").set(JSON.parse(JSON.stringify(etat)));
               return;
             }
-            var nouveau = val;
-            if (!nouveau.bilans) nouveau.bilans = [];
+            var nouveau = validerEtat(val);
+            if (!nouveau) return; // données en ligne corrompues : on ne les applique pas
             if (JSON.stringify(nouveau) === JSON.stringify(etat)) return;
             etat = nouveau;
             sauverLocal();
@@ -797,6 +806,9 @@
       // ---------- Rendu ----------
 
       function rendre() {
+        if (!Array.isArray(etat.produits)) etat.produits = JSON.parse(JSON.stringify(PRODUITS_DEFAUT));
+        if (!Array.isArray(etat.mouvements)) etat.mouvements = [];
+        if (!Array.isArray(etat.bilans)) etat.bilans = [];
         var mvs = etat.mouvements;
         var ventes = mvs.filter(function (m) { return m.type === "vente"; });
         var gratuits = mvs.filter(function (m) { return m.type === "gratuit"; });
