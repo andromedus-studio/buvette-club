@@ -172,6 +172,28 @@
       .tag-supp { background: var(--ko-fond); color: var(--ko); }
       .tag-neutre { background: #efede5; color: var(--noir); }
 
+
+      /* ---------- Admin : cartes produits ---------- */
+      .admin-liste { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-bottom: 16px; }
+      .prod { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--r); box-shadow: var(--ombre); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+      .prod.masque { opacity: .6; }
+      .prod-tete { display: flex; align-items: center; gap: 12px; }
+      .prod-tete .ico { width: 52px; height: 52px; background: var(--fond); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .prod-tete .flex1 { flex: 1; min-width: 0; }
+      .prod-tete .nom { font-weight: 800; margin: 0 0 4px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .prod .tag { padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; }
+      .prod-tete .tag-neutre { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+      .prod label { font-size: 11px; color: var(--muet); text-transform: uppercase; letter-spacing: .6px; font-weight: 700; }
+      .prod input { margin-top: 4px; padding: 10px 10px; font-size: 15px; }
+      .champs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .vars { display: flex; flex-direction: column; gap: 8px; }
+      .var { background: var(--fond); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+      .var .var-nom { margin: 0; font-weight: 700; }
+      .var-ligne { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: end; }
+      .var-ligne .tag { height: 42px; padding: 0 14px; }
+      .prod-pied { display: flex; gap: 8px; justify-content: space-between; padding-top: 10px; border-top: 1px solid #f1efe8; }
+      .prod-pied .tag { flex: 1; }
+
       /* ---------- Pop-ups ---------- */
       .overlay { display: none; position: fixed; inset: 0; background: rgba(10,10,10,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
       .overlay.haut { z-index: 60; }
@@ -217,7 +239,15 @@
         nav button svg { width: 22px; height: 22px; }
         main { padding-bottom: 100px; }
         #toast { bottom: 90px; }
-        header { padding-bottom: 14px; }
+        header { padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); gap: 10px; }
+        .marque svg { width: 38px; height: 38px; }
+        .marque h1 { font-size: 16px; letter-spacing: 2px; }
+        .marque .sous { font-size: 11px; }
+        #zone-compte { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
+        #statut-sync { margin: 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .btn-compte { padding: 7px 14px; flex-shrink: 0; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        main { padding: 14px 12px 100px; }
+        .admin-liste { grid-template-columns: 1fr; }
       }
 
       @media print {
@@ -1073,36 +1103,40 @@
             '<div class="deux" style="grid-template-columns:2fr 1fr">' +
             '<label>Nom<input type="text" id="ad-nom" placeholder="Ex : Chocolat chaud"></label>' +
             '<label>Emoji<input type="text" id="ad-icone" value="🥤" style="text-align:center;font-size:18px"></label></div>' +
-            '<label style="margin-top:10px">Fichier d\'icône (optionnel, ex : cafe.png dans le dossier icone/)<input type="text" id="ad-fichier" placeholder="cafe.png"></label>' +
+            '<label style="margin-top:10px">Fichier d\'icône (optionnel)<input type="text" id="ad-fichier" placeholder="cafe.png"></label>' +
             '<div class="deux" style="margin-top:10px">' +
             '<label>Prix de vente (€)<input type="number" id="ad-prix" min="0" step="0.05" value="1"></label>' +
             '<label>Stock initial<input type="number" id="ad-stock" min="0" value="0"></label></div>' +
             '<button class="btn btn-noir" style="margin-top:12px" data-act="ajouter-produit">Ajouter le produit</button></div>';
 
-          html += '<h2>Produits configurés</h2><div class="bloc">';
+          html += '<h2>Produits configurés</h2><div class="admin-liste">';
           etat.produits.forEach(function (pr) {
-            html += '<div class="rang"><span class="ico">' + iconeAff(pr, 30) + '</span><div class="flex1">' +
-              '<p class="nom">' + esc(pr.nom) + '</p>' +
-              '<button class="tag tag-visible" style="margin-top:6px" data-choisir-ico="' + pr.id + '">🖼️ ' + (pr.iconeFichier ? esc(pr.iconeFichier) : "Choisir l'icône") + '</button>';
-            if (pr.variantes && pr.variantes.length > 0) {
-              html += '<p style="font-size:12px;color:#525252;margin:10px 0 4px;font-weight:700">Variantes</p>';
+            var aVar = pr.variantes && pr.variantes.length > 0;
+            html += '<div class="prod' + (pr.actif ? "" : " masque") + '">' +
+              '<div class="prod-tete"><span class="ico">' + iconeAff(pr, 34) + '</span>' +
+              '<div class="flex1"><p class="nom">' + esc(pr.nom) + '</p>' +
+              '<button class="tag tag-neutre" data-choisir-ico="' + pr.id + '">🖼️ ' + (pr.iconeFichier ? esc(pr.iconeFichier) : "Choisir l'icône") + '</button></div>' +
+              '<button class="tag ' + (pr.actif ? "tag-visible" : "tag-masque") + '" data-toggle="' + pr.id + '">' + (pr.actif ? "● Visible" : "○ Masqué") + '</button></div>';
+            if (aVar) {
+              html += '<div class="vars">';
               pr.variantes.forEach(function (v) {
-                html += '<div class="champs" style="margin-bottom:6px">' +
-                  '<input type="text" value="' + esc(v.nom) + '" data-vnom="' + pr.id + "|" + v.id + '" style="width:130px">' +
-                  '<input type="number" min="0" step="0.05" value="' + v.prix + '" data-vprix="' + pr.id + "|" + v.id + '"> €' +
-                  '<input type="number" min="0" value="' + v.stock + '" data-vstock="' + pr.id + "|" + v.id + '"> stock' +
-                  '<button class="tag tag-neutre" data-choisir-vico="' + pr.id + "|" + v.id + '">🖼️ ' + (v.iconeFichier ? esc(v.iconeFichier) : "Icône") + '</button>' +
-                  '<button class="tag tag-supp" data-vsupp="' + pr.id + "|" + v.id + '">✕</button></div>';
+                var cle = pr.id + "|" + v.id;
+                html += '<div class="var">' +
+                  '<input type="text" class="var-nom" value="' + esc(v.nom) + '" data-vnom="' + cle + '" aria-label="Nom de la variante">' +
+                  '<div class="var-ligne">' +
+                  '<label>Prix (€)<input type="number" min="0" step="0.05" value="' + v.prix + '" data-vprix="' + cle + '"></label>' +
+                  '<label>Stock<input type="number" min="0" value="' + v.stock + '" data-vstock="' + cle + '"></label>' +
+                  '<button class="tag tag-neutre" data-choisir-vico="' + cle + '" aria-label="Icône">🖼️</button>' +
+                  '<button class="tag tag-supp" data-vsupp="' + cle + '" aria-label="Supprimer la variante">✕</button></div></div>';
               });
+              html += '</div>';
             } else {
-              html += '<div class="champs">' +
-                '<input type="number" min="0" step="0.05" value="' + pr.prix + '" data-prix="' + pr.id + '"> €' +
-                '<input type="number" min="0" value="' + pr.stock + '" data-stock="' + pr.id + '"> en stock</div>';
+              html += '<div class="champs2">' +
+                '<label>Prix (€)<input type="number" min="0" step="0.05" value="' + pr.prix + '" data-prix="' + pr.id + '"></label>' +
+                '<label>Stock<input type="number" min="0" value="' + pr.stock + '" data-stock="' + pr.id + '"></label></div>';
             }
-            html += '</div>' +
-              '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">' +
+            html += '<div class="prod-pied">' +
               '<button class="tag tag-neutre" data-add-var="' + pr.id + '">+ Variante</button>' +
-              '<button class="tag ' + (pr.actif ? "tag-visible" : "tag-masque") + '" data-toggle="' + pr.id + '">' + (pr.actif ? "Visible" : "Masqué") + '</button>' +
               '<button class="tag tag-supp" data-supp="' + pr.id + '">Supprimer</button></div></div>';
           });
           html += '</div>';
