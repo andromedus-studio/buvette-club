@@ -195,6 +195,41 @@
       .prod-pied { display: flex; gap: 8px; justify-content: space-between; padding-top: 10px; border-top: 1px solid #f1efe8; }
       .prod-pied .tag { flex: 1; }
 
+
+      /* ---------- Écran de connexion ---------- */
+      .gate { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px;
+        background-color: var(--noir);
+        background-image:
+          linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%),
+          linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%);
+        background-size: 44px 44px; background-position: 0 0, 22px 22px; }
+      .gate-carte { background: #fff; border-radius: 28px; max-width: 400px; width: 100%; padding: 28px 24px 26px; text-align: center; box-shadow: var(--ombre-haute); border-top: 6px solid var(--jaune); animation: monte .25s ease-out; }
+      .gate-carte .logo { height: 76px; width: auto; background: var(--noir); border-radius: 22px; padding: 12px 16px; margin: 0 auto 16px; display: block; }
+      .gate-carte h1 { margin: 0; font-size: 20px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 800; }
+      .gate-carte h1 span { background: var(--jaune); padding: 0 7px; border-radius: 6px; }
+      .gate-sous { color: var(--muet); font-size: 13px; margin: 8px 0 24px; }
+      .gate-txt { font-size: 14px; color: #3a3a37; line-height: 1.5; margin: 0 0 16px; }
+      .gate-err { color: var(--ko); font-size: 14px; line-height: 1.4; margin: 0 0 12px; }
+      .gate-btn { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+      .gate-btn.primaire { background: var(--noir); color: var(--jaune); }
+      .gate-btn.primaire:hover { background: #222; }
+      .gate-btn .g { background: #fff; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #4285F4; font-size: 13px; }
+      .spinner { width: 28px; height: 28px; border: 3px solid var(--bord); border-top-color: var(--noir); border-radius: 50%; margin: 6px auto 4px; animation: tourne .8s linear infinite; }
+      @keyframes tourne { to { transform: rotate(360deg); } }
+
+      /* ---------- Admin : accès ---------- */
+      .aide { font-size: 13px; color: var(--muet); line-height: 1.5; margin: 0 0 12px; }
+      .acces-ligne { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #f1efe8; }
+      .acces-ligne .flex1 { flex: 1; min-width: 0; }
+      .acces-ligne .nom { margin: 0; font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .acces-ligne .moi { background: var(--jaune); border-radius: 999px; padding: 1px 8px; font-size: 11px; margin-left: 4px; }
+      .acces-ligne select { width: auto; margin: 0; padding: 8px 10px; font-size: 13px; font-weight: 600; }
+      .acces-ligne .tag { padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: none; cursor: pointer; }
+      .acces-ajout { display: grid; gap: 10px; margin-top: 14px; }
+
+      /* ---------- Historique : séparateurs de jour ---------- */
+      .bloc li.jour { background: var(--fond); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muet); justify-content: flex-start; padding: 8px 16px; }
+
       /* ---------- Pop-ups ---------- */
       .overlay { display: none; position: fixed; inset: 0; background: rgba(10,10,10,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
       .overlay.haut { z-index: 60; }
@@ -252,7 +287,7 @@
       }
 
       @media print {
-        header, nav, .bandeau, #toast, .overlay { display: none !important; }
+        header, nav, .bandeau, #toast, .overlay, .gate { display: none !important; }
         main > * { display: none; }
         #zone-rapport { display: block !important; }
         body { background: #fff; }
@@ -261,6 +296,15 @@
     </style>
   </head>
   <body>
+    <div id="gate" class="gate">
+      <div class="gate-carte">
+        <img id="gate-logo" class="logo" alt="Fianchetto du Roi" />
+        <h1>Fianchetto <span>du Roi</span></h1>
+        <p class="gate-sous">Buvette · Club d'échecs de Rosporden</p>
+        <div id="gate-contenu"><p class="gate-txt">Chargement…</p><div class="spinner"></div></div>
+      </div>
+    </div>
+
     <header>
       <div class="marque">
         <img class="logo" src="data:image/png;base64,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" alt="Logo Fianchetto du Roi" width="42" height="55" />
@@ -282,19 +326,19 @@
         <svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         Vente
       </button>
-      <button data-onglet="bilan">
+      <button data-onglet="bilan" data-min="responsable">
         <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
         Bilan
       </button>
-      <button data-onglet="inventaire">
+      <button data-onglet="inventaire" data-min="responsable">
         <svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>
         Inventaire
       </button>
-      <button data-onglet="rapports">
+      <button data-onglet="rapports" data-min="responsable">
         <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
         Rapports
       </button>
-      <button data-onglet="admin">
+      <button data-onglet="admin" data-min="admin">
         <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
         Admin
       </button>
@@ -347,6 +391,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
       var CLE = "buvette-echecs-v1";
       var firebaseConfig = {
@@ -358,9 +403,11 @@
         messagingSenderId: "1076418010181",
         appId: "1:1076418010181:web:354e6ddfde54b883fb172c"
       };
-      // ⚠️ À compléter avec les emails Google des responsables (Bilan / Inventaire / Rapports / Admin).
-      // Liste vide = tout utilisateur connecté avec Google est responsable.
-      var EMAILS_RESPONSABLES = [];
+      // Droits d'accès : collection Firestore "acces", un document par adresse Google (id = adresse en minuscules)
+      // avec le champ role = "vendeur" | "responsable" | "admin". Gérés depuis Admin → Accès au site.
+      var ROLES = { vendeur: 1, responsable: 2, admin: 3 };
+      var NOM_ROLE = { vendeur: "Vendeur", responsable: "Responsable", admin: "Admin" };
+      var MIN_ONGLET = { vente: "vendeur", bilan: "responsable", inventaire: "responsable", rapports: "responsable", admin: "admin" };
       var PRODUITS_DEFAUT = [
         { id: "cafe", nom: "Café", icone: "☕", iconeFichier: "cafe.png", prix: 0.5, stock: 50, actif: true, variantes: [] },
         { id: "snack", nom: "Snack", icone: "🍫", iconeFichier: "snack.png", prix: 1.0, stock: 30, actif: true, variantes: [
@@ -419,6 +466,42 @@
         } catch (e) {}
         return { produits: JSON.parse(JSON.stringify(PRODUITS_DEFAUT)), mouvements: [], caisse: 0, bilans: [] };
       }
+      function aujourdhui() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function dateDepuisChamp(v) {
+        if (!v || v === aujourdhui()) return new Date().toISOString();
+        return new Date(v + "T12:00:00").toISOString();
+      }
+      function periodeTxt(mvs) {
+        if (!mvs || mvs.length === 0) return "";
+        var t = mvs.map(function (m) { return new Date(m.date).getTime(); });
+        var a = new Date(Math.min.apply(null, t)), b = new Date(Math.max.apply(null, t));
+        if (a.toDateString() === b.toDateString()) return "";
+        var f = { day: "numeric", month: "long", year: "numeric" };
+        return "Période : du " + a.toLocaleDateString("fr-FR", f) + " au " + b.toLocaleDateString("fr-FR", f);
+      }
+      function htmlMouvements(list, avecAnnuler) {
+        var tri = list.slice().sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+        var h = "", jourPrec = "";
+        tri.forEach(function (m) {
+          var d = new Date(m.date);
+          var jour = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+          if (jour !== jourPrec) { h += '<li class="jour">' + jour + '</li>'; jourPrec = jour; }
+          var ic = m.type === "vente" ? "💰" : m.type === "gratuit" ? "🎁" : m.type === "achat" ? "📦" : "💸";
+          var cls = m.montant > 0 ? "pos" : m.montant < 0 ? "neg" : "nul";
+          var heure = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+          h += '<li><div><b>' + ic + " " + esc(m.produitNom) + "</b>" +
+            (m.quantite > 1 ? ' <span style="color:#6B6B66">×' + m.quantite + "</span>" : "") +
+            '<p class="heure">' + heure + '</p></div>' +
+            '<div style="display:flex;align-items:center;gap:8px">' +
+            '<span class="' + cls + '">' + (m.montant > 0 ? "+" : "") + euro(m.montant) + '</span>' +
+            (avecAnnuler ? '<button class="mini rouge" data-annuler-mvt="' + m.id + '">↩ Annuler</button>' : '') +
+            '</div></li>';
+        });
+        return h;
+      }
       function euro(n) {
         return n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
       }
@@ -464,9 +547,9 @@
         rendre();
       }
 
-      function enregistrerAchat(p, qte, montant) {
+      function enregistrerAchat(p, qte, montant, date) {
         etat.mouvements.unshift({
-          id: nouvelId(), date: new Date().toISOString(),
+          id: nouvelId(), date: date || new Date().toISOString(),
           type: "achat", produitId: p.id, produitNom: p.nom,
           quantite: qte, montant: -montant
         });
@@ -478,9 +561,9 @@
         rendre();
       }
 
-      function enregistrerSortie(libelle, montant) {
+      function enregistrerSortie(libelle, montant, date) {
         etat.mouvements.unshift({
-          id: nouvelId(), date: new Date().toISOString(),
+          id: nouvelId(), date: date || new Date().toISOString(),
           type: "sortie", produitId: null, produitNom: libelle,
           quantite: 1, montant: -montant
         });
@@ -649,7 +732,8 @@
         h += '<div class="bloc" style="border-left:6px solid #FFD500"><div style="padding:16px">' +
           '<p style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#6B6B66">Fianchetto du Roi — Buvette</p>' +
           '<h2 style="margin:6px 0 4px;text-transform:capitalize;font-size:20px;letter-spacing:0;color:#111">' + dateTxt + '</h2>' +
-          '<p style="margin:0;font-size:12px;color:#6B6B66">Clôturé à ' + heureTxt + '</p></div></div>';
+          '<p style="margin:0;font-size:12px;color:#6B6B66">Clôturé à ' + heureTxt + '</p>' +
+          (periodeTxt(r.mouvements) ? '<p style="margin:4px 0 0;font-size:12px;font-weight:700">' + periodeTxt(r.mouvements) + '</p>' : '') + '</div></div>';
         h += '<div class="stats">' +
           '<div class="stat"><p class="l">Recettes</p><p class="v" style="color:#0b7a44">' + euro(res.totalEntrees) + '</p></div>' +
           '<div class="stat"><p class="l">Vendus (payants)</p><p class="v">' + res.nbVentes + '</p></div>' +
@@ -657,7 +741,7 @@
         h += '<div class="deux" style="margin-bottom:12px">' +
           '<div class="card-ent"><p class="l">Total entrées</p><p class="v">+' + euro(res.totalEntrees) + '</p></div>' +
           '<div class="card-sor"><p class="l">Total sorties</p><p class="v">−' + euro(res.totalAchats + res.totalSorties) + '</p></div></div>';
-        h += '<div class="solde"><div><p class="l">Solde de la journée</p>' +
+        h += '<div class="solde"><div><p class="l">Solde</p>' +
           '<p class="v" style="color:' + (res.solde >= 0 ? "#4ade80" : "#f87171") + '">' + (res.solde >= 0 ? "+" : "") + euro(res.solde) + '</p></div>' +
           '<div style="text-align:right"><p class="l">Caisse à la clôture</p><p style="font-weight:700;margin:4px 0 0">' + euro(res.caisseFin) + '</p></div></div>';
 
@@ -697,17 +781,7 @@
           h += '</table></div></div>';
         }
 
-        h += '<div class="bloc"><h3>Historique complet (' + r.mouvements.length + ' mouvements)</h3><ul>';
-        r.mouvements.forEach(function (m) {
-          var ic = m.type === "vente" ? "💰" : m.type === "gratuit" ? "🎁" : m.type === "achat" ? "📦" : "💸";
-          var cls = m.montant > 0 ? "pos" : m.montant < 0 ? "neg" : "nul";
-          var heure = new Date(m.date).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-          h += '<li><div><b>' + ic + " " + esc(m.produitNom) + "</b>" +
-            (m.quantite > 1 ? ' <span style="color:#6B6B66">×' + m.quantite + "</span>" : "") +
-            '<p class="heure">' + heure + '</p></div>' +
-            '<span class="' + cls + '">' + (m.montant > 0 ? "+" : "") + euro(m.montant) + '</span></li>';
-        });
-        h += '</ul></div></div>';
+        h += '<div class="bloc"><h3>Historique complet (' + r.mouvements.length + ' mouvements)</h3><ul>' + htmlMouvements(r.mouvements, false) + '</ul></div></div>';
 
         h += '<div class="deux" style="margin-bottom:12px">' +
           '<button class="btn btn-noir" data-act="imprimer">🖨️ Imprimer / PDF</button>' +
@@ -717,62 +791,227 @@
 
       // ---------- Firebase : connexion + synchronisation ----------
 
-      var fb = { ok: false, db: null, user: null, pret: false };
+      var fb = { ok: false, db: null, fs: null, user: null, pret: false, role: null, local: false, syncOn: false, ref: null };
+      var listeAcces = null;
+      var chargementAcces = false;
 
-      function estResponsable() {
-        if (!fb.user) return false;
-        if (EMAILS_RESPONSABLES.length === 0) return true;
-        return EMAILS_RESPONSABLES.indexOf(fb.user.email) !== -1;
+      function peut(min) {
+        if (fb.local) return true;
+        return !!fb.role && ROLES[fb.role] >= ROLES[min || "vendeur"];
       }
 
+      function optionsRoles(sel) {
+        return Object.keys(ROLES).map(function (r) {
+          return '<option value="' + r + '"' + (r === sel ? " selected" : "") + '>' + NOM_ROLE[r] + '</option>';
+        }).join("");
+      }
+
+      // ---------- Écran de connexion ----------
+
+      function majGate(mode, info) {
+        var g = document.getElementById("gate");
+        var c = document.getElementById("gate-contenu");
+        if (mode === "ok") { g.style.display = "none"; return; }
+        g.style.display = "flex";
+        var h = "";
+        if (mode === "chargement") {
+          h = '<p class="gate-txt">Vérification de ton accès…</p><div class="spinner"></div>';
+        } else if (mode === "login") {
+          h = '<p class="gate-txt">Connecte-toi avec ton compte Google pour accéder à la buvette.</p>' +
+            (info ? '<p class="gate-err">' + esc(info) + '</p>' : '') +
+            '<button class="btn gate-btn primaire" onclick="connexionGoogle()"><span class="g">G</span> Se connecter avec Google</button>';
+        } else if (mode === "refuse") {
+          h = '<p class="gate-err"><b>Accès non autorisé</b></p>' +
+            '<p class="gate-txt">Le compte <b>' + esc(info) + '</b> n\'a pas accès à la buvette. Demande à un administrateur du club de l\'ajouter.</p>' +
+            '<button class="btn btn-gris gate-btn" onclick="deconnexion()">Changer de compte</button>';
+        } else if (mode === "erreur") {
+          h = '<p class="gate-err">Impossible de vérifier ton accès (' + esc(info) + ').</p>' +
+            '<button class="btn gate-btn primaire" onclick="location.reload()">Réessayer</button>' +
+            '<button class="btn btn-gris gate-btn" onclick="deconnexion()">Changer de compte</button>';
+        } else if (mode === "hors-ligne") {
+          h = '<p class="gate-err">Connexion impossible : Firebase est indisponible.</p>' +
+            '<p class="gate-txt">Tu peux continuer en mode local : les données restent sur cet appareil et ne sont pas synchronisées.</p>' +
+            '<button class="btn gate-btn primaire" onclick="continuerLocal()">Continuer en mode local</button>' +
+            '<button class="btn btn-gris gate-btn" onclick="location.reload()">Réessayer</button>';
+        }
+        c.innerHTML = h;
+      }
+
+      function continuerLocal() {
+        fb.local = true;
+        fb.role = "admin";
+        majGate("ok");
+        majNav(); majStatutSync(); majBoutonCompte();
+        rendre();
+      }
+
+      function majNav() {
+        var visibles = 0;
+        document.querySelectorAll("nav button").forEach(function (b) {
+          var ok = peut(b.dataset.min || "vendeur");
+          b.style.display = ok ? "" : "none";
+          if (ok) visibles++;
+        });
+        document.querySelector("nav").style.display = visibles <= 1 ? "none" : "";
+      }
+
+      // ---------- Firebase : connexion, droits (Firestore), synchronisation ----------
+
       function initFirebase() {
-        if (typeof firebase === "undefined") {
-          fb.pret = true; // CDN bloqué ou hors ligne → mode local
+        if (typeof firebase === "undefined" || !firebase.firestore) {
+          fb.pret = true;
+          majGate("hors-ligne");
           majStatutSync();
           return;
         }
         try {
           firebase.initializeApp(firebaseConfig);
           fb.db = firebase.database();
+          fb.fs = firebase.firestore();
           fb.ok = true;
-          fb.db.ref("buvette/etat").on("value", function (snap) {
-            var val = snap.val();
-            if (!val) { // base vide : on y pousse l'état local actuel
-              fb.db.ref("buvette/etat").set(JSON.parse(JSON.stringify(etat)));
-              return;
-            }
-            var nouveau = validerEtat(val);
-            if (!nouveau) return; // données en ligne corrompues : on ne les applique pas
-            if (JSON.stringify(nouveau) === JSON.stringify(etat)) return;
-            etat = nouveau;
-            sauverLocal();
-            rendre();
-          }, function (err) {
-            flash("⚠️ Sync : " + err.code);
-          });
           firebase.auth().onAuthStateChanged(function (u) {
             fb.user = u;
             fb.pret = true;
-            if (!u && onglet !== "vente") onglet = "vente";
+            fb.role = null;
+            listeAcces = null;
+            onglet = "vente";
             majStatutSync();
             majBoutonCompte();
-            rendre();
+            majNav();
+            if (!u) {
+              arreterSync();
+              majGate("login");
+              rendre();
+              return;
+            }
+            majGate("chargement");
+            verifierAcces(u);
           });
+          setTimeout(function () { if (!fb.pret) majGate("hors-ligne"); }, 8000);
         } catch (e) {
           fb.pret = true;
           console.error("Firebase indisponible", e);
+          majGate("hors-ligne");
         }
         majStatutSync();
       }
 
+      function verifierAcces(u) {
+        var email = (u.email || "").toLowerCase();
+        var cle = "buvette-role-" + email;
+        fb.fs.collection("acces").doc(email).get().then(function (doc) {
+          if (!doc.exists) {
+            try { localStorage.removeItem(cle); } catch (e) {}
+            fb.role = null;
+            majGate("refuse", email);
+            return;
+          }
+          var r = doc.data().role;
+          if (!ROLES[r]) r = "vendeur";
+          try { localStorage.setItem(cle, r); } catch (e) {}
+          appliquerRole(r);
+        }).catch(function (err) {
+          var cache = null;
+          try { cache = localStorage.getItem(cle); } catch (e) {}
+          if (cache && ROLES[cache] && (err.code === "unavailable" || !navigator.onLine)) {
+            appliquerRole(cache);
+            flash("📴 Hors ligne : droits mémorisés utilisés");
+          } else {
+            majGate("erreur", err.code || String(err));
+          }
+        });
+      }
+
+      function appliquerRole(r) {
+        fb.role = r;
+        listeAcces = null;
+        majGate("ok");
+        majStatutSync();
+        majNav();
+        demarrerSync();
+        rendre();
+      }
+
+      function demarrerSync() {
+        if (fb.syncOn) return;
+        fb.syncOn = true;
+        fb.ref = fb.db.ref("buvette/etat");
+        fb.ref.on("value", function (snap) {
+          var val = snap.val();
+          if (!val) { // base vide : on y pousse l'état local actuel
+            fb.ref.set(JSON.parse(JSON.stringify(etat)));
+            return;
+          }
+          var nouveau = validerEtat(val);
+          if (!nouveau) return; // données en ligne corrompues : on ne les applique pas
+          if (JSON.stringify(nouveau) === JSON.stringify(etat)) return;
+          etat = nouveau;
+          sauverLocal();
+          rendre();
+        }, function (err) {
+          flash("⚠️ Sync : " + err.code);
+        });
+      }
+      function arreterSync() {
+        if (fb.syncOn && fb.ref) { try { fb.ref.off(); } catch (e) {} }
+        fb.syncOn = false;
+      }
+
       function connexionGoogle() {
         if (!fb.ok) { flash("📴 Mode local : Firebase indisponible"); return; }
-        firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())
-          .then(function () { flash("✅ Connecté — données synchronisées"); })
-          .catch(function (err) { flash("⚠️ Connexion refusée : " + err.code); });
+        var prov = new firebase.auth.GoogleAuthProvider();
+        prov.setCustomParameters({ prompt: "select_account" });
+        firebase.auth().signInWithPopup(prov).catch(function (err) {
+          if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") return;
+          majGate("login", err.code === "auth/popup-blocked" ? "La fenêtre de connexion a été bloquée : autorise les pop-ups pour ce site." : "Connexion impossible : " + (err.code || err));
+        });
       }
       function deconnexion() {
         if (fb.ok) firebase.auth().signOut();
+      }
+
+      // ---------- Gestion des accès (Admin) ----------
+
+      function chargerAcces() {
+        if (!fb.fs || chargementAcces) return;
+        chargementAcces = true;
+        fb.fs.collection("acces").get().then(function (snap) {
+          var l = [];
+          snap.forEach(function (d) {
+            var r = d.data().role;
+            l.push({ email: d.id, role: ROLES[r] ? r : "vendeur" });
+          });
+          l.sort(function (a, b) { return (ROLES[b.role] - ROLES[a.role]) || (a.email < b.email ? -1 : 1); });
+          listeAcces = l;
+          chargementAcces = false;
+          rendre();
+        }).catch(function (err) {
+          listeAcces = [];
+          chargementAcces = false;
+          flash("⚠️ Accès : " + (err.code || err));
+          rendre();
+        });
+      }
+      function ajouterAcces() {
+        var e = (document.getElementById("acc-email").value || "").trim().toLowerCase();
+        var r = document.getElementById("acc-role").value;
+        if (!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(e)) { flash("⚠️ Adresse e-mail invalide"); return; }
+        fb.fs.collection("acces").doc(e).set({ role: r, ajoute: new Date().toISOString(), par: (fb.user && fb.user.email) || "" })
+          .then(function () { flash("✅ Accès ajouté : " + e); listeAcces = null; rendre(); })
+          .catch(function (err) { flash("⚠️ " + (err.code || err)); });
+      }
+      function changerRole(email, role) {
+        if (!ROLES[role]) return;
+        fb.fs.collection("acces").doc(email).set({ role: role }, { merge: true })
+          .then(function () { flash("✅ Rôle modifié : " + email); listeAcces = null; rendre(); })
+          .catch(function (err) { flash("⚠️ " + (err.code || err)); });
+      }
+      function supprimerAcces(email) {
+        demanderConfirmation("Retirer l'accès de " + email + " ?", function () {
+          fb.fs.collection("acces").doc(email).delete()
+            .then(function () { flash("Accès retiré"); listeAcces = null; rendre(); })
+            .catch(function (err) { flash("⚠️ " + (err.code || err)); });
+        });
       }
 
       function sauverLocal() {
@@ -780,7 +1019,7 @@
       }
       function sauver() {
         sauverLocal();
-        if (fb.ok && fb.user) {
+        if (fb.ok && fb.user && fb.role && !fb.local) {
           try { fb.db.ref("buvette/etat").set(JSON.parse(JSON.stringify(etat))); }
           catch (e) { flash("⚠️ Sauvegarde en ligne impossible"); }
         }
@@ -790,7 +1029,7 @@
         var el = document.getElementById("statut-sync");
         if (!el) return;
         var txt = "📴 Mode local";
-        if (fb.ok && fb.user) txt = "☁️ " + fb.user.email;
+        if (fb.ok && fb.user) txt = "☁️ " + fb.user.email + (fb.role ? " · " + NOM_ROLE[fb.role] : "");
         else if (fb.ok) txt = "🔐 Connexion requise";
         el.textContent = txt;
         el.style.display = "block";
@@ -958,6 +1197,7 @@
         var totalAchats = achats.reduce(function (s, m) { return s + Math.abs(m.montant); }, 0);
         var totalSorties = sorties.reduce(function (s, m) { return s + Math.abs(m.montant); }, 0);
 
+        if (!peut(MIN_ONGLET[onglet] || "vendeur")) onglet = "vente";
         var main = document.getElementById("main");
         var html = "";
 
@@ -1017,35 +1257,22 @@
         if (onglet === "bilan") {
           var solde = totalEntrees - totalAchats - totalSorties;
           html += '<div class="stats">' +
-            '<div class="stat"><p class="l">Recettes du jour</p><p class="v" style="color:#0b7a44">' + euro(totalEntrees) + '</p></div>' +
+            '<div class="stat"><p class="l">Recettes</p><p class="v" style="color:#0b7a44">' + euro(totalEntrees) + '</p></div>' +
             '<div class="stat"><p class="l">Ventes payantes</p><p class="v">' + ventes.length + '</p></div>' +
             '<div class="stat"><p class="l">Offerts</p><p class="v">' + gratuits.length + '</p></div></div>';
 
           html += '<div class="deux" style="margin-bottom:12px">' +
             '<div class="card-ent"><p class="l">Entrées (ventes)</p><p class="v">+' + euro(totalEntrees) + '</p></div>' +
             '<div class="card-sor"><p class="l">Sorties (achats + dépenses)</p><p class="v">−' + euro(totalAchats + totalSorties) + '</p></div></div>';
-          html += '<div class="solde"><div><p class="l">Solde de la journée</p>' +
+          html += '<div class="solde"><div><p class="l">Solde</p>' +
             '<p class="v" style="color:' + (solde >= 0 ? "#4ade80" : "#f87171") + '">' + (solde >= 0 ? "+" : "") + euro(solde) + '</p></div>' +
             '<div style="text-align:right"><p class="l">En caisse</p><p style="font-weight:700;margin:4px 0 0">' + euro(etat.caisse) + '</p></div></div>';
 
           html += '<div class="bloc"><h3>Historique des mouvements</h3>';
           if (mvs.length === 0) {
-            html += '<p class="vide">Aucun mouvement aujourd\'hui.</p>';
+            html += '<p class="vide">Aucun mouvement.</p>';
           } else {
-            html += '<ul>';
-            mvs.forEach(function (m) {
-              var ic = m.type === "vente" ? "💰" : m.type === "gratuit" ? "🎁" : m.type === "achat" ? "📦" : "💸";
-              var cls = m.montant > 0 ? "pos" : m.montant < 0 ? "neg" : "nul";
-              var heure = new Date(m.date).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-              html += '<li><div><b>' + ic + " " + esc(m.produitNom) + "</b>" +
-                (m.quantite > 1 ? ' <span style="color:#6B6B66">×' + m.quantite + "</span>" : "") +
-                '<p class="heure">' + heure + '</p></div>' +
-                '<div style="display:flex;align-items:center;gap:8px">' +
-                '<span class="' + cls + '">' + (m.montant > 0 ? "+" : "") + euro(m.montant) + '</span>' +
-                '<button class="mini rouge" data-annuler-mvt="' + m.id + '">↩ Annuler</button>' +
-                '</div></li>';
-            });
-            html += '</ul>';
+            html += '<ul>' + htmlMouvements(mvs, true) + '</ul>';
           }
           html += '</div>';
           html += '<button class="btn btn-noir" data-act="cloturer">🌙 Clôturer la journée</button>';
@@ -1060,7 +1287,7 @@
             var stockTot = pr.variantes && pr.variantes.length ? pr.variantes.reduce(function (s, v) { return s + v.stock; }, 0) : pr.stock;
             html += '<div class="rang"><span class="ico">' + iconeAff(pr, 30) + '</span>' +
               '<div class="flex1"><p class="nom">' + esc(pr.nom) + '</p>' +
-              '<p style="font-size:13px;color:#525252;margin:4px 0 0">Vendus aujourd\'hui : <b>' + vendus + '</b> · Restants : <b>' + stockTot + '</b></p>';
+              '<p style="font-size:13px;color:#525252;margin:4px 0 0">Vendus : <b>' + vendus + '</b> · Restants : <b>' + stockTot + '</b></p>';
             if (pr.variantes && pr.variantes.length) {
               pr.variantes.forEach(function (v) {
                 html += '<p style="font-size:12px;color:#6B6B66;margin:2px 0 0">' + esc(v.nom) + ' : <b>' + v.stock + '</b> restants</p>';
@@ -1079,13 +1306,15 @@
           if (achatSel) {
             html += '<div class="deux" style="margin-top:10px">' +
               '<label>Quantité achetée<input type="number" id="inp-qte" min="1" value="1"></label>' +
-              '<label>Somme payée (€)<input type="number" id="inp-montant" min="0" step="0.01" value="0"></label></div>';
+              '<label>Somme payée (€)<input type="number" id="inp-montant" min="0" step="0.01" value="0"></label></div>' +
+              '<label style="margin-top:10px">Date de l\'achat<input type="date" id="inp-date-achat" value="' + aujourdhui() + '" max="' + aujourdhui() + '"></label>';
           }
           html += '<button class="btn btn-noir" style="margin-top:12px" data-act="achat"' + (!achatSel ? " disabled" : "") + '>Ajouter au stock</button></div>';
 
           html += '<h2>Dépense libre (sortie de caisse)</h2><div class="panel">';
           html += '<label>Libellé (ex : course, remboursement…)<input type="text" id="inp-libelle" placeholder="Ex : courses supermarché"></label>' +
             '<label style="margin-top:10px">Montant (€)<input type="number" id="inp-montant-sortie" min="0" step="0.01" value="0"></label>' +
+            '<label style="margin-top:10px">Date<input type="date" id="inp-date-sortie" value="' + aujourdhui() + '" max="' + aujourdhui() + '"></label>' +
             '<button class="btn btn-rouge" style="margin-top:12px" data-act="sortie">Enregistrer la sortie</button></div>';
         }
 
@@ -1131,6 +1360,24 @@
               '<button class="tag tag-supp" data-supp="' + pr.id + '">Supprimer</button></div></div>';
           });
           html += '</div>';
+          if (fb.fs && !fb.local) {
+            if (listeAcces === null) chargerAcces();
+            html += '<h2>Accès au site</h2><div class="panel">' +
+              '<p class="aide">Seules les adresses Google listées ici peuvent entrer sur le site. <b>Vendeur</b> : Vente · <b>Responsable</b> : + Bilan, Inventaire, Rapports · <b>Admin</b> : tout, y compris cette page.</p>';
+            if (listeAcces === null) {
+              html += '<p class="vide">Chargement…</p>';
+            } else {
+              listeAcces.forEach(function (a) {
+                var moi = fb.user && (fb.user.email || "").toLowerCase() === a.email;
+                html += '<div class="acces-ligne"><div class="flex1"><p class="nom">' + esc(a.email) + (moi ? ' <span class="moi">toi</span>' : '') + '</p></div>' +
+                  '<select data-acces-role="' + esc(a.email) + '"' + (moi ? ' disabled' : '') + '>' + optionsRoles(a.role) + '</select>' +
+                  (moi ? '' : '<button class="tag tag-supp" data-acces-supp="' + esc(a.email) + '">✕</button>') + '</div>';
+              });
+            }
+            html += '<div class="acces-ajout"><label>Adresse Google<input type="email" id="acc-email" placeholder="prenom@gmail.com" autocapitalize="none" autocomplete="off"></label>' +
+              '<label>Rôle<select id="acc-role">' + optionsRoles("vendeur") + '</select></label>' +
+              '<button class="btn btn-noir" data-act="acces-ajouter">Ajouter l\'accès</button></div></div>';
+          }
           html += '<button class="btn btn-gris" data-act="reset-all">♻️ Réinitialiser toute l\'application</button>';
         }
 
@@ -1190,8 +1437,8 @@
         var b = e.target.closest("button");
         if (!b) return;
         var cible = b.dataset.onglet;
-        if (cible !== "vente" && fb.ok && !estResponsable()) {
-          flash("🔐 Connecte-toi avec Google pour accéder à cet onglet");
+        if (!peut(b.dataset.min || "vendeur")) {
+          flash("🔐 Tu n'as pas accès à cet onglet");
           return;
         }
         onglet = cible;
@@ -1202,7 +1449,7 @@
       });
 
       document.getElementById("main").addEventListener("click", function (e) {
-        var el = e.target.closest("[data-produit],[data-act],[data-toggle],[data-supp],[data-retirer],[data-annuler-mvt],[data-voir-rapport],[data-supp-rapport],[data-add-var],[data-vsupp],[data-choisir-ico],[data-choisir-vico]");
+        var el = e.target.closest("[data-produit],[data-act],[data-toggle],[data-supp],[data-retirer],[data-annuler-mvt],[data-voir-rapport],[data-supp-rapport],[data-add-var],[data-vsupp],[data-choisir-ico],[data-choisir-vico],[data-acces-supp]");
         if (!el) return;
 
         if (el.dataset.voirRapport) { rapportVu = el.dataset.voirRapport; rendre(); return; }
@@ -1256,12 +1503,14 @@
           if (vv) ouvrirIcones("Icône — " + vv.nom, { type: "variante", produitId: pv2.id, varianteId: vv.id }, vv.iconeFichier);
           return;
         }
+        if (el.dataset.accesSupp) { supprimerAcces(el.dataset.accesSupp); return; }
         if (el.dataset.produit) {
           var p = etat.produits.find(function (x) { return x.id === el.dataset.produit; });
           if (p) ouvrirModal(p);
           return;
         }
         var act = el.dataset.act;
+        if (act === "acces-ajouter") { ajouterAcces(); return; }
         if (act === "cmd-paye" && commande.length) enregistrerCommande(true);
         if (act === "cmd-gratuit" && commande.length) enregistrerCommande(false);
         if (act === "cmd-vider") { commande = []; rendre(); }
@@ -1283,12 +1532,13 @@
           var pr = etat.produits.find(function (x) { return x.id === achatSel; });
           var q = parseInt(document.getElementById("inp-qte").value) || 1;
           var m = parseFloat(document.getElementById("inp-montant").value) || 0;
-          if (pr) enregistrerAchat(pr, Math.max(1, q), Math.max(0, m));
+          var dA = document.getElementById("inp-date-achat");
+          if (pr) enregistrerAchat(pr, Math.max(1, q), Math.max(0, m), dateDepuisChamp(dA ? dA.value : ""));
         }
         if (act === "sortie") {
           var lib = (document.getElementById("inp-libelle").value || "").trim();
           var ms = parseFloat(document.getElementById("inp-montant-sortie").value) || 0;
-          if (lib && ms > 0) enregistrerSortie(lib, ms);
+          if (lib && ms > 0) enregistrerSortie(lib, ms, dateDepuisChamp(document.getElementById("inp-date-sortie").value));
           else flash("⚠️ Indiquez un libellé et un montant");
         }
         if (act === "ajouter-produit") {
@@ -1326,6 +1576,7 @@
       document.getElementById("main").addEventListener("change", function (e) {
         var t = e.target;
         if (t.id === "sel-achat") { achatSel = t.value; rendre(); }
+        if (t.dataset.accesRole) { changerRole(t.dataset.accesRole, t.value); }
         if (t.dataset.prix) {
           var p = etat.produits.find(function (x) { return x.id === t.dataset.prix; });
           if (p) { p.prix = Math.max(0, parseFloat(t.value) || 0); sauver(); }
@@ -1347,6 +1598,8 @@
         }
       });
 
+      var lg = document.querySelector(".marque .logo");
+      if (lg) document.getElementById("gate-logo").src = lg.src;
       rendre();
       majBoutonCompte();
       initFirebase();
