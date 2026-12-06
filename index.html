@@ -235,7 +235,7 @@
       /* ---------- Pop-ups ---------- */
       .overlay { display: none; position: fixed; inset: 0; background: rgba(10,10,10,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
       .overlay.haut { z-index: 60; }
-      .sheet { position: relative; background: #fff; border-radius: 24px; max-width: 420px; width: 100%; padding: 24px; box-shadow: var(--ombre-haute); text-align: center; animation: monte .18s ease-out; }
+      .sheet { max-height: calc(100dvh - 32px); overflow-y: auto; position: relative; background: #fff; border-radius: 24px; max-width: 420px; width: 100%; padding: 24px; box-shadow: var(--ombre-haute); text-align: center; animation: monte .18s ease-out; }
       .sheet.large { max-width: 560px; text-align: left; }
       .sheet.danger { border-top: 6px solid var(--ko); }
       @keyframes monte { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -258,7 +258,7 @@
       .ico-btn.sel { background: var(--jaune); border-color: var(--noir); }
       .ico-btn img { height: 44px; max-width: 70px; object-fit: contain; }
 
-      #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--noir); color: #fff; padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.3); display: none; z-index: 100; max-width: calc(100vw - 32px); text-align: center; border: 1px solid rgba(255,213,0,.5); }
+      #toast { pointer-events: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--noir); color: #fff; padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.3); display: none; z-index: 100; max-width: calc(100vw - 32px); text-align: center; border: 1px solid rgba(255,213,0,.5); }
 
       /* ---------- Rapports ---------- */
       table.rap { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -623,22 +623,26 @@
         });
         if (suitStock(p)) stockRef.stock = Math.max(0, stockRef.stock - 1);
         if (payant) etat.caisse += prix;
-        sauver();
+        if (sauver() === false) return;
         flash(p.icone + " " + nomAff + (payant ? " enregistré — " + euro(prix) : " offert (gratuit)"));
         selection = null;
         rendre();
       }
 
       function enregistrerAchat(p, qte, montant, date) {
+        var variante = (p.variantes || []).find(function(v) { return v.id === achatSel.split("|")[1]; });
+        if (p.variantes.length && !variante) { flash("Choisis une variante"); return; }
         etat.mouvements.unshift({
           id: nouvelId(), date: date || new Date().toISOString(),
           type: "achat", produitId: p.id, produitNom: p.nom,
           quantite: qte, montant: -montant
         });
-        if (suitStock(p)) p.stock += qte;
+        var mouvement = etat.mouvements[0]; mouvement.varianteId = variante ? variante.id : null;
+        mouvement.produitNom = p.nom + (variante ? " (" + variante.nom + ")" : "");
+        if (suitStock(p)) (variante || p).stock += qte;
         etat.caisse -= montant;
         achatSel = "";
-        sauver();
+        if (sauver() === false) return;
         flash("📦 " + qte + " × " + p.nom + " ajoutés au stock (−" + euro(montant) + ")");
         rendre();
       }
@@ -650,7 +654,7 @@
           quantite: 1, montant: -montant
         });
         etat.caisse -= montant;
-        sauver();
+        if (sauver() === false) return;
         flash("Sortie enregistrée : " + libelle + " (−" + euro(montant) + ")");
         rendre();
       }
@@ -683,7 +687,7 @@
           nbArticles += l.qte;
         });
         commande = [];
-        sauver();
+        if (sauver() === false) return;
         flash("🧾 Commande de " + nbArticles + " article(s) " + (payant ? "encaissée — " + euro(total) : "offerte (gratuit)"));
         rendre();
       }
@@ -707,7 +711,7 @@
           etat.caisse += Math.abs(m.montant);
         }
         etat.mouvements = etat.mouvements.filter(function (x) { return x.id !== id; });
-        sauver();
+        if (sauver() === false) return;
         flash("↩️ Mouvement annulé : " + m.produitNom);
         rendre();
       }
@@ -1019,6 +1023,7 @@
           fb.fs = firebase.firestore();
           fb.ok = true;
           firebase.auth().onAuthStateChanged(function (u) {
+            arreterSync();
             fb.user = u;
             fb.pret = true;
             fb.role = null;
@@ -1081,30 +1086,9 @@
         rendre();
       }
 
-      function demarrerSync() {
-        if (fb.syncOn) return;
-        fb.syncOn = true;
-        fb.ref = fb.db.ref("buvette/etat");
-        fb.ref.on("value", function (snap) {
-          var val = snap.val();
-          if (!val) { // base vide : on y pousse l'état local actuel
-            fb.ref.set(JSON.parse(JSON.stringify(etat)));
-            return;
-          }
-          var nouveau = validerEtat(val);
-          if (!nouveau) return; // données en ligne corrompues : on ne les applique pas
-          if (JSON.stringify(nouveau) === JSON.stringify(etat)) return;
-          etat = nouveau;
-          sauverLocal();
-          rendre();
-        }, function (err) {
-          flash("⚠️ Sync : " + err.code);
-        });
-      }
-      function arreterSync() {
-        if (fb.syncOn && fb.ref) { try { fb.ref.off(); } catch (e) {} }
-        fb.syncOn = false;
-      }
+      // Ces fonctions sont fournies par sync-caisse.js avant le démarrage.
+      function demarrerSync() { throw new Error("Module de synchronisation non chargé"); }
+      function arreterSync() {}
 
       function connexionGoogle() {
         if (!fb.ok) { flash("📴 Mode local : Firebase indisponible"); return; }
@@ -1166,13 +1150,7 @@
       function sauverLocal() {
         try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {}
       }
-      function sauver() {
-        sauverLocal();
-        if (fb.ok && fb.user && fb.role && !fb.local) {
-          try { fb.db.ref("buvette/etat").set(JSON.parse(JSON.stringify(etat))); }
-          catch (e) { flash("⚠️ Sauvegarde en ligne impossible"); }
-        }
-      }
+      function sauver() { throw new Error("Module de synchronisation non chargé"); }
 
       function majStatutSync() {
         var el = document.getElementById("statut-sync");
@@ -1315,7 +1293,7 @@
         if (b) choisirVariante(b.dataset.variante);
       });
       document.getElementById("m-payant").addEventListener("click", function () {
-        if (selection) { var p = selection, v = modalVariante; fermerModal(); enregistrerVente(p, true, v); }
+        if (selection) { var p = selection, v = modalVariante; fermerModal(); encaisser(v ? v.prix : p.prix, function() { enregistrerVente(p, true, v); }); }
       });
       document.getElementById("m-gratuit").addEventListener("click", function () {
         if (selection) { var p = selection, v = modalVariante; fermerModal(); enregistrerVente(p, false, v); }
@@ -1415,7 +1393,7 @@
             '<div class="card-sor"><p class="l">Sorties (achats + dépenses)</p><p class="v">−' + euro(totalAchats + totalSorties) + '</p></div></div>';
           html += '<div class="solde"><div><p class="l">Solde</p>' +
             '<p class="v" style="color:' + (solde >= 0 ? "#4ade80" : "#f87171") + '">' + (solde >= 0 ? "+" : "") + euro(solde) + '</p></div>' +
-            '<div style="text-align:right"><p class="l">En caisse</p><p style="font-weight:700;margin:4px 0 0">' + euro(etat.caisse) + '</p></div></div>';
+            '<div style="text-align:right"><p class="l">En caisse</p><p style="font-weight:700;margin:4px 0 0">' + euro((Math.round(etat.fond * 100) + Math.round(etat.caisse * 100)) / 100) + '</p></div></div>';
 
           html += '<div class="bloc"><h3>Historique des mouvements</h3>';
           if (mvs.length === 0) {
@@ -1451,7 +1429,10 @@
           html += '<h2>Enregistrer un achat (réapprovisionnement)</h2><div class="panel">';
           html += '<label>Produit<select id="sel-achat"><option value="">— Choisir un produit —</option>';
           etat.produits.forEach(function (pr) {
-            html += '<option value="' + pr.id + '"' + (achatSel === pr.id ? " selected" : "") + '>' + pr.icone + " " + esc(pr.nom) + '</option>';
+            (pr.variantes.length ? pr.variantes : [null]).forEach(function(v) {
+              var key = pr.id + (v ? "|" + v.id : "");
+              html += '<option value="' + esc(key) + '"' + (achatSel === key ? ' selected' : '') + '>' + esc(pr.nom + (v ? ' — ' + v.nom : '')) + '</option>';
+            });
           });
           html += '</select></label>';
           if (achatSel) {
@@ -1610,7 +1591,7 @@
           demanderConfirmation("Supprimer définitivement ce rapport archivé ?", function () {
             etat.bilans = etat.bilans.filter(function (b) { return b.id !== idSupp; });
             if (rapportVu === idSupp) rapportVu = null;
-            sauver(); flash("Rapport supprimé"); rendre();
+            if (sauver() === false) return; flash("Rapport supprimé"); rendre();
           });
           return;
         }
@@ -1668,7 +1649,7 @@
         }
         var act = el.dataset.act;
         if (act === "acces-ajouter") { ajouterAcces(); return; }
-        if (act === "cmd-paye" && commande.length) enregistrerCommande(true);
+        if (act === "cmd-paye" && commande.length) encaisser(commande.reduce(function(t,l){return t + prixLigne(l)*l.qte;},0), function(){enregistrerCommande(true);});
         if (act === "cmd-gratuit" && commande.length) enregistrerCommande(false);
         if (act === "cmd-vider") { commande = []; rendre(); }
         if (act === "retour-rapports") { rapportVu = null; rendre(); }
@@ -1682,20 +1663,9 @@
           window.print();
           document.title = ancienTitre;
         }
-        if (act === "cloturer") {
-          demanderConfirmation("Clôturer la journée ? Un rapport complet sera archivé dans l'onglet Rapports, puis le bilan sera remis à zéro (produits et stock conservés).", function () {
-            if (etat.mouvements.length > 0) {
-              var rapport = construireRapport();
-              etat.bilans.push(rapport);
-              flash("📁 Rapport archivé — visible dans l'onglet Rapports");
-            } else {
-              flash("Journée clôturée (aucun mouvement à archiver)");
-            }
-            etat.mouvements = []; etat.caisse = 0; sauver(); rendre();
-          });
-        }
+        if (act === "cloturer") { cloturerCaisse(); return; }
         if (act === "achat") {
-          var pr = etat.produits.find(function (x) { return x.id === achatSel; });
+          var pr = etat.produits.find(function (x) { return x.id === achatSel.split("|")[0]; });
           var q = parseInt(document.getElementById("inp-qte").value) || 1;
           var m = parseFloat(document.getElementById("inp-montant").value) || 0;
           var dA = document.getElementById("inp-date-achat");
@@ -1715,12 +1685,12 @@
           var stock = parseInt(document.getElementById("ad-stock").value) || 0;
           if (!nom) { flash("⚠️ Donne un nom au produit"); return; }
           etat.produits.push({ id: nouvelId(), nom: nom, icone: icone, iconeFichier: fichier, prix: Math.max(0, prix), stock: Math.max(0, stock), actif: true, variantes: [] });
-          sauver(); flash(nom + " ajouté ✅"); rendre();
+          if (sauver() === false) return; flash(nom + " ajouté ✅"); rendre();
         }
         if (act === "reset-all") {
           demanderConfirmation("Tout réinitialiser ? Produits, mouvements et caisse reviennent aux valeurs de départ (les rapports archivés sont conservés).", function () {
-            etat = { produits: JSON.parse(JSON.stringify(PRODUITS_DEFAUT)), mouvements: [], caisse: 0, bilans: etat.bilans };
-            sauver(); flash("App réinitialisée"); rendre();
+            etat = { produits: JSON.parse(JSON.stringify(PRODUITS_DEFAUT)), mouvements: [], caisse: 0, bilans: etat.bilans, session: nouvelId() };
+            if (sauver() === false) return; flash("App réinitialisée"); rendre();
           });
         }
         if (el.dataset.toggle) {
@@ -1766,9 +1736,11 @@
 
       var lg = document.querySelector(".marque .logo");
       if (lg) document.getElementById("gate-logo").src = lg.src;
-      rendre();
-      majBoutonCompte();
-      initFirebase();
+
     </script>
+    <script src="caisse.js"></script>
+    <script src="sync-core.js"></script>
+    <script src="sync-caisse.js"></script>
+    <script>rendre(); majBoutonCompte(); initFirebase();</script>
   </body>
 </html>

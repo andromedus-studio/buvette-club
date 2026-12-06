@@ -1,0 +1,38 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+function environment(shared=new Map()) {
+ const elements=new Map();const el=()=>({style:{},classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(){},appendChild(){},prepend(){},remove(){},click(){},focus(){},querySelectorAll(){return []},value:'',innerHTML:'',textContent:'',src:''});
+ const document={getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id)},querySelector(s){return s==='.marque .logo'?null:el()},querySelectorAll(){return []},createElement:el,body:el()};
+ const localStorage={get length(){return shared.size},key(i){return [...shared.keys()][i]},getItem(k){return shared.get(k)||null},setItem(k,v){if(this.fail)throw Error('quota');shared.set(k,v)},removeItem(k){shared.delete(k)}};
+ const context=vm.createContext({document,console,localStorage,setTimeout(){},clearTimeout(){},navigator:{onLine:false},window:{scrollTo(){},addEventListener(){}},URL,Blob,Set,Date,JSON,Math,Number,Error});
+ const html=fs.readFileSync('index.html','utf8');const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];vm.runInContext(scripts[0][1],context);
+ for(const f of ['caisse.js','sync-core.js','sync-caisse.js'])vm.runInContext(fs.readFileSync(f,'utf8'),context);
+ vm.runInContext('rendreInitial=function(){};flashInitial=function(m){lastMessage=m;};fb.local=true;fb.role="admin";',context);
+ return {context,shared,localStorage};
+}
+if(require.main===module) {
+const {context:c,shared,localStorage}=environment();
+vm.runInContext('achatSel="soda|so2";var soda=etat.produits.find(p=>p.id==="soda");enregistrerAchat(soda,5,4);',c);
+assert.equal(vm.runInContext('soda.variantes[1].stock',c),15);assert.equal(c.etat.caisse,-4);assert.equal(c.etat.mouvements[0].varianteId,'so2');
+vm.runInContext('commande=[{produitId:"soda",varianteId:"so2",qte:99}];enregistrerCommande(true);',c);assert.equal(c.etat.caisse,-4);
+assert.throws(()=>vm.runInContext('verifierImport({})',c));
+vm.runInContext('document.getElementById("remis").value="10.123"',c);assert.throws(()=>vm.runInContext('argent("remis")',c));
+vm.runInContext('etat.fond=50;etat.caisse=0.5;cloturerCaisse();document.getElementById("compte").value="50";document.getElementById("observation").value="";document.getElementById("caisse-valider").onclick();',c);
+assert.match(c.document.getElementById('erreur-caisse').textContent,/Explique/);
+vm.runInContext('document.getElementById("observation").value="Écart constaté";document.getElementById("caisse-valider").onclick();',c);
+const r=c.etat.bilans.at(-1);assert.equal(r.controleCaisse.ecart,-0.5);assert.equal(r.resume.caisseFin,50.5);assert.equal(c.etat.fond,0);
+// Deux ventes hors connexion sont conservées avant tout retour à l'interface.
+vm.runInContext('fb.local=false;fb.user={uid:"alice",email:"alice@example.org"};uidSync="alice";caissePartagee="essai";syncPrete=true;donneesConfirmees=SYNC.encode(etat);baseSynchro=copie(etat);var cafe=etat.produits.find(p=>p.id==="cafe");enregistrerVente(cafe,true);enregistrerVente(cafe,true);',c);
+assert.equal(c.fileOperations.length,2);assert.equal(c.etat.caisse,1);assert.ok(c.fileOperations[1].op.sequence>c.fileOperations[0].op.sequence);
+assert.ok(c.fileOperations.every(i=>i.statut==='attente'));assert.match(c.document.getElementById('statut-sync').textContent,/2 en attente/);
+const confirmed=JSON.stringify(c.donneesConfirmees);
+// Un rechargement retrouve la file de la même personne ; un autre compte ne la prend pas.
+const reload=environment(shared).context;reload.seed=confirmed;
+vm.runInContext('fb.local=false;fb.user={uid:"alice",email:"alice@example.org"};uidSync="alice";caissePartagee="essai";syncPrete=true;donneesConfirmees=JSON.parse(seed);rechargerFile();projeterFile();',reload);
+assert.equal(reload.fileOperations.length,2);assert.equal(reload.etat.caisse,1);
+vm.runInContext('uidSync="bob";rechargerFile()',reload);assert.equal(reload.fileOperations.length,0);
+// Saturation du stockage : pas de faux accusé de réception ni de vente perdue silencieusement.
+localStorage.fail=true;vm.runInContext('enregistrerVente(etat.produits.find(p=>p.id==="cafe"),true)',c);assert.equal(c.etat.caisse,1);assert.equal(c.fileOperations.length,2);
+assert.match(c.lastMessage,/Non enregistré/);
+console.log('OK caisse et file : monnaie, variantes, clôture, écart, file hors ligne, FIFO, rechargement, isolation des comptes et stockage saturé.');
+}
+module.exports={environment};

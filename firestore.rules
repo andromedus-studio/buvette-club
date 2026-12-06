@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function email() { return request.auth.token.email.lower(); }
+    function membre() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/acces/$(email()));
+    }
+    function role() { return get(/databases/$(database)/documents/acces/$(email())).data.role; }
+    function admin() { return membre() && role() == 'admin'; }
+    function responsable() { return membre() && role() in ['admin', 'responsable']; }
+    function stockSeulement() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['value'])
+        && request.resource.data.value.diff(resource.data.value).affectedKeys().hasOnly(['stock'])
+        && request.resource.data.value.stock is int && request.resource.data.value.stock >= 0
+        && (responsable() || request.resource.data.value.stock <= resource.data.value.stock);
+    }
+    function mouvementVendeur(caisse) {
+      let m = request.resource.data.value;
+      return request.resource.data.type == 'mouvement'
+        && m.type in ['vente', 'gratuit'] && m.quantite is int && m.quantite > 0
+        && m.montant is number && m.montant >= 0 && (m.type != 'gratuit' || m.montant == 0)
+        && m.vendeur == request.auth.token.email
+        && request.resource.data.session == getAfter(/databases/$(database)/documents/buvette_caisses/$(caisse)/donnees/meta).data.value.session
+        && getAfter(/databases/$(database)/documents/buvette_caisses/$(caisse)/donnees/$('o_' + m.operationId)).data.uid == request.auth.uid;
+    }
+    match /acces/{adresse} {
+      allow get: if admin() || (request.auth != null && request.auth.token.email_verified == true && adresse == email());
+      allow list: if admin();
+      allow create, update: if admin() && request.resource.data.role in ['vendeur','responsable','admin'];
+      allow delete: if admin() && adresse != email();
+    }
+    match /buvette_config/principale {
+      allow read: if membre();
+      allow create: if admin() && request.resource.data.schema == 2 && request.resource.data.caisseId is string;
+    }
+    match /buvette_caisses/{caisse} {
+      allow read: if membre();
+      allow create: if admin() && request.resource.data.schema == 2;
+      match /donnees/{id} {
+        allow read: if membre();
+        allow create: if admin()
+          || (membre() && request.resource.data.type == 'operation' && request.resource.data.uid == request.auth.uid)
+          || (membre() && request.resource.data.type == 'mouvement' && mouvementVendeur(caisse))
+          || (responsable() && request.resource.data.type in ['mouvement','rapport']);
+        allow update: if admin() && resource.data.type != 'operation'
+          || (membre() && resource.data.type in ['produit','variante'] && stockSeulement())
+          || (responsable() && resource.data.type in ['mouvement','rapport'])
+          || (membre() && resource.data.type == 'meta'
+              && request.resource.data.type == 'meta'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['value','revision'])
+              && request.resource.data.revision == resource.data.revision + 1
+              && (responsable() || (request.resource.data.value.diff(resource.data.value).affectedKeys().hasOnly(['caisseCentimes'])
+                && request.resource.data.value.caisseCentimes is int
+                && request.resource.data.value.caisseCentimes >= resource.data.value.caisseCentimes)));
+        allow delete: if (admin() && resource.data.type != 'operation')
+          || (responsable() && resource.data.type in ['mouvement','rapport']);
+      }
+    }
+  }
+}

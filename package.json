@@ -1,0 +1,14 @@
+{
+  "name": "buvette-club",
+  "private": true,
+  "version": "2.0.0",
+  "scripts": {
+    "test": "node test-caisse.cjs && node test-sync.cjs",
+    "test:firebase": "node test-emulateur.cjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.12.2",
+    "firebase-tools": "13.35.1"
+  }
+}

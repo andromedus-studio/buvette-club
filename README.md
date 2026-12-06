@@ -1,0 +1,94 @@
+# Buvette Club — Fianchetto du Roi
+
+**Version 2.0.0 — 6 décembre 2026** · Voir [CHANGELOG.md](CHANGELOG.md).
+
+Application web pour les ventes en espèces de la buvette du club : catalogue, variantes, stocks, achats, dépenses, bilan et rapports imprimables.
+
+## Démarrage
+
+Conserver `index.html`, `caisse.js`, `sync-core.js`, `sync-caisse.js` et le dossier `icone/` ensemble. Pour un essai local, exécuter `python -m http.server 8080`, puis ouvrir http://localhost:8080. En exploitation, servir les fichiers en HTTPS et autoriser le domaine dans Firebase Authentication.
+
+La connexion Google et les accès existants restent dans le même projet Firebase. Les nouvelles ventes utilisent **Firestore**, avec un document par produit, variante, mouvement, rapport et reçu d’opération. Realtime Database est conservée pour la reprise des anciennes données.
+
+Voir **[FIREBASE.md](FIREBASE.md)** pour les services, les règles `firestore.rules`, le premier administrateur et l’activation de la caisse partagée. Les règles et la bascule ne sont pas déployées automatiquement par ces travaux.
+
+## Tenir la caisse
+
+1. Dans **Bilan → Définir le fond initial**, saisir les espèces présentes au début de la journée. Le fond est distinct des recettes et ne constitue pas un bénéfice.
+2. Enregistrer une vente ou une commande, puis indiquer le montant remis. La monnaie à rendre se calcule automatiquement. Un montant insuffisant est refusé.
+3. Les consommations offertes diminuent le stock sans augmenter la caisse. Les achats et dépenses sont considérés comme payés avec les espèces de la caisse.
+4. Le montant attendu est : **fond initial + ventes − achats − dépenses**.
+5. À la clôture, compter réellement les espèces. Indiquer une observation en cas d’écart. Le rapport conserve le fond, le montant attendu, le montant compté, l’écart et l’observation.
+6. Après clôture, les stocks sont conservés et la nouvelle caisse commence à zéro. Définir le fond de la nouvelle journée, y compris si une partie des espèces est conservée.
+
+Le solde de la journée représente les recettes moins les dépenses enregistrées. Il ne représente pas une marge comptable complète (le coût du stock initial n’est pas calculé). Les paiements par carte, les apports et retraits de caisse en cours de journée et le comptage par coupures ne sont pas gérés.
+
+## Stocks et variantes
+
+Dans Inventaire, choisir précisément la variante lors du réapprovisionnement, par exemple **Soda — Fanta**. L’achat augmente ce stock et l’annulation de cet achat le diminue. Une vente ou un panier qui dépasse le stock disponible est refusé. Les produits « à la commande » ne sont pas limités par le stock.
+
+## Synchronisation et file d’attente
+
+Les ventes simultanées sont acceptées sans bloquer l’écran. Chaque opération rejoint une **file persistante par utilisateur et par caisse**, avant retour à l’interface. Les montants et stocks affichés localement incluent les opérations en attente ; leur statut reste visible jusqu’à confirmation.
+
+Chaque opération met à jour uniquement les documents concernés dans une transaction Firestore. Par exemple, une vente de café écrit son mouvement, le stock du café, la caisse et un reçu unique. Les autres produits et les rapports restent inchangés. Une commande de plusieurs produits est atomique : toutes ses lignes sont confirmées ensemble.
+
+Les autres appareils connectés reçoivent automatiquement les documents modifiés, avec le délai du réseau, sans recharger la page. Les conflits techniques sont retentés automatiquement. Les reçus empêchent les doublons après une coupure, un rechargement ou deux envois du même onglet/compte.
+
+Hors connexion, un poste déjà chargé peut continuer à enregistrer des opérations en attente. Elles sont envoyées à la reconnexion. **Ne pas effacer le stockage du navigateur tant que la file n’est pas vide.** Une vente en attente n’est pas encore confirmée dans la caisse partagée. Le démarrage entièrement hors connexion n’est pas garanti : les bibliothèques et la connexion initiale nécessitent Internet.
+
+Un stock devenu insuffisant, une journée clôturée, un accès retiré ou une modification administrative incompatible sont des refus métier : l’opération reste visible **À vérifier**, avec possibilité de réessayer ou de la retirer après régularisation des espèces. Une annulation dépendant d’une vente non confirmée est refusée plutôt que de soustraire de l’argent à tort.
+
+La clôture exige une connexion et une file locale vide. Si une vente distante modifie le bilan pendant la clôture, il faut recompter puis recommencer cette clôture. Les ventes simultanées ordinaires n’exigent pas de ressaisie. Demander aux bénévoles de vérifier leurs files avant de clôturer : un poste distant hors connexion peut avoir des opérations encore inconnues des autres postes.
+
+Le mode local de secours reste limité à l’appareil, sans envoi automatique de ses données vers la caisse partagée. Il est distinct du mode connecté temporairement hors ligne, qui conserve sa file d’attente.
+
+## Sauvegardes
+
+Dans **Admin → Sauvegarde** :
+
+- **Exporter JSON** : conserver catalogue, mouvements, fond, caisse et rapports. Effectuer un export avant toute restauration et après chaque journée.
+- **Restaurer JSON** : sélectionner le fichier et confirmer le remplacement de l’état complet. Les accès Google ne sont pas inclus. L’import applique des contrôles de structure et de montants ; il ne remplace pas un contrôle comptable du fichier.
+- **Exporter CSV** : télécharger les mouvements de la journée active pour un tableur. Les rapports archivés restent consultables et imprimables en PDF dans Rapports.
+
+Les exports contiennent les adresses des vendeurs lorsqu’elles sont enregistrées ; les conserver dans un emplacement approprié.
+
+## Dernières modifications — 6 décembre 2026
+
+- Ajout du fond initial et du montant d’espèces attendu.
+- Encaissement avec montant remis et calcul de monnaie.
+- Clôture avec comptage réel, justification des écarts et archivage du contrôle dans le rapport imprimable.
+- Ventes simultanées par transactions Firestore ciblées ; relance automatique des conflits techniques sans refus général de la vente.
+- File d’attente persistante sans blocage de l’écran, reprise à la reconnexion/rechargement, isolation par compte et protection contre les doublons.
+- Écoutes en temps réel pour actualiser toutes les sessions connectées.
+- Règles Firestore, guide de configuration et reprise explicite des anciennes données.
+- Conservation des refus métier pour vérification et contrôle des clôtures concurrentes.
+- Réapprovisionnement par variante et contrôle du stock avant validation des ventes et paniers.
+- Stockage de la caisse et du fond en centimes entiers côté Firestore, incréments atomiques et saisies de caisse contrôlées.
+- Export JSON, restauration avec confirmation et export CSV protégé contre les formules de tableur.
+- Identification du vendeur sur les nouveaux mouvements et informations du montant remis sur les ventes payées.
+- Ajout des tests de logique `test-caisse.cjs` et de ce README.
+
+## Vérification
+
+Avec Node.js :
+
+```sh
+node --check caisse.js
+node test-caisse.cjs
+node test-sync.cjs
+```
+
+Les tests d’intégration Firebase se lancent avec Java 17+, `npm install`, puis `npm run test:firebase`. Ils utilisent uniquement l’émulateur local `demo-buvette`, jamais les données de production.
+
+Les tests de logique couvrent la caisse, les variantes, les écarts, la file hors connexion, l’ordre d’envoi, la reprise après rechargement, l’isolation des comptes et une saturation du stockage. Le modèle partagé vérifie notamment 100 ventes concurrentes, les doublons, les écritures ciblées, le stock épuisé et une clôture concurrente.
+
+Le test Firebase utilise le véritable SDK avec l’émulateur et les règles fournies : deux vendeurs simultanés, actualisation des deux sessions, reprise de file, idempotence, dernière unité de stock et restrictions d’accès. Ces tests ont réussi. Deux sessions de navigateur ont aussi été contrôlées contre l’émulateur : vente avec monnaie à rendre, propagation sans rechargement, file hors connexion, rechargement et confirmation unique. Les deux sessions retrouvaient 26 mouvements, une caisse de 13 € et un stock de 17 cafés. Aucun résultat de test ne remplace un essai du domaine et de la connexion Google de production.
+
+## Publication de cette version
+
+Ce répertoire est la copie de publication **2.0.0**, avec l’historique Git du dépôt d’origine, un commit de préparation et le tag `v2.0.0`. Il ne contient ni dépendances installées, ni journaux de test, ni données locales de caisse.
+
+Pour un envoi par l’interface GitHub, déposer les fichiers et le dossier `icone/` à la racine du dépôt, sans le dossier parent `buvette-club-v2.0.0`. Le dossier caché `.git/` est réservé à Git et ne doit pas être téléversé par l’interface web. Pour conserver le commit et le tag sur GitHub, utiliser un client Git ; aucun envoi distant n’a été effectué pendant la préparation.
+
+Avant exploitation : installer les règles fournies, publier tous les fichiers, activer explicitement la reprise selon [FIREBASE.md](FIREBASE.md), puis vérifier la connexion Google et deux comptes autorisés sur le domaine de production.
