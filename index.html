@@ -288,12 +288,85 @@
         .admin-liste { grid-template-columns: 1fr; }
       }
 
+      /* ---------- Rapport de fin de journée ---------- */
+      .rp { color: var(--texte); }
+      .rp-tete { background: var(--noir); color: #fff; border-radius: var(--r); border-bottom: 4px solid var(--jaune); padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+      .rp-marque { display: flex; align-items: center; gap: 12px; }
+      .rp-logo { height: 46px; width: auto; display: block; }
+      .rp-club { margin: 0; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; font-size: 15px; }
+      .rp-sous { margin: 3px 0 0; font-size: 11px; color: #a8a8a3; }
+      .rp-date { text-align: right; }
+      .rp-titre { margin: 0; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--jaune); font-weight: 700; }
+      .rp-jour { margin: 4px 0 0; font-size: 18px; font-weight: 800; text-transform: capitalize; }
+      .rp-meta { margin: 3px 0 0; font-size: 11px; color: #a8a8a3; }
+      .rp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+      .rp-kpi { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 12px 8px; text-align: center; box-shadow: var(--ombre); }
+      .rp-kpi .l { margin: 0; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muet); font-weight: 700; }
+      .rp-kpi .v { margin: 6px 0 0; font-size: 20px; font-weight: 800; }
+      .rp-kpi.solde { background: var(--noir); border-color: var(--noir); }
+      .rp-kpi.solde .l { color: #a8a8a3; }
+      .rp-kpi.solde .v.ok { color: #4ade80; } .rp-kpi.solde .v.ko { color: #f87171; }
+      .rp-sec { background: #fff; border: 1px solid var(--bord); border-radius: var(--r); margin-bottom: 14px; overflow: hidden; box-shadow: var(--ombre); }
+      .rp-sec h3 { margin: 0; padding: 11px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; font-weight: 800; background: var(--fond); border-bottom: 1px solid var(--bord); }
+      .insecable { break-inside: avoid; page-break-inside: avoid; }
+      table.rp-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .rp-t th { text-align: right; font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: var(--muet); padding: 8px 12px; font-weight: 700; border-bottom: 1px solid var(--bord); }
+      .rp-t td { padding: 8px 12px; border-bottom: 1px solid #f1efe8; text-align: right; vertical-align: middle; }
+      .rp-t th:first-child, .rp-t td:first-child { text-align: left; }
+      .rp-t tbody tr:last-child td { border-bottom: none; }
+      .rp-t thead { display: table-header-group; }
+      .rp-t tr { break-inside: avoid; page-break-inside: avoid; }
+      .rp-t .nw { white-space: nowrap; }
+      .rp-prod { display: flex; align-items: center; gap: 10px; text-align: left; }
+      .rp-prod small { display: block; color: var(--muet); font-weight: 500; font-size: 11px; }
+      .rp-img { object-fit: contain; flex-shrink: 0; display: block; }
+      .rp-emo { display: inline-flex; justify-content: center; flex-shrink: 0; line-height: 1; }
+      tr.rp-sub td { background: #fbfaf6; font-size: 12px; }
+      tr.rp-sub td:first-child { padding-left: 34px; }
+      tr.rp-total td { font-weight: 800; background: var(--fond); border-top: 2px solid var(--noir); border-bottom: none; }
+      .rp-barre { height: 5px; background: #f1efe8; border-radius: 3px; margin: 5px 0 0 auto; width: 90px; }
+      .rp-barre i { display: block; height: 100%; background: var(--jaune); border-radius: 3px; }
+      .rp-note { margin: 0; padding: 10px 14px; font-size: 12px; color: var(--muet); border-top: 1px solid #f1efe8; }
+      .rp-fin td { padding: 9px 14px; }
+      .rp-fin td:last-child { font-weight: 700; white-space: nowrap; }
+      .rp-top { display: flex; align-items: center; gap: 12px; background: var(--jaune); border-radius: var(--r); padding: 12px 16px; margin-bottom: 14px; }
+      .rp-top .l { margin: 0; font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; }
+      .rp-top .n { margin: 2px 0 0; font-size: 17px; font-weight: 800; }
+      .rp-top-txt { flex: 1; }
+      .rp-top-s { margin: 0; font-weight: 800; font-size: 14px; text-align: right; }
+      .rp-mvt td:nth-child(2), .rp-mvt th:nth-child(2), .rp-mvt td:nth-child(3), .rp-mvt th:nth-child(3) { text-align: left; }
+      .rp-mvt td { padding: 6px 12px; font-size: 12px; }
+      tr.rp-jour-ligne td { background: var(--fond); font-weight: 800; text-transform: uppercase; font-size: 10px; letter-spacing: 1px; color: var(--muet); text-align: left; padding: 7px 12px; }
+      .rp-type { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #eee; }
+      .t-vente { background: var(--ok-fond); color: #0b7a44; } .t-gratuit { background: #efede5; color: #525252; }
+      .t-achat { background: var(--jaune-doux); color: #7a6400; } .t-sortie { background: var(--ko-fond); color: #b3261e; }
+      .rp-pied { text-align: center; font-size: 11px; color: var(--muet); margin: 6px 0 14px; }
+      @media (max-width: 700px) {
+        .rp-kpis { grid-template-columns: 1fr 1fr; }
+        .rp-date { text-align: left; }
+        .rp-t th, .rp-t td { padding: 7px 8px; }
+        .rp-mvt td { padding: 6px 8px; }
+      }
+
+      @page { size: A4; margin: 12mm 11mm 14mm; @bottom-right { content: "Page " counter(page) " / " counter(pages); font-size: 9px; color: #777; } }
       @media print {
-        header, nav, .bandeau, #toast, .overlay, .gate { display: none !important; }
-        main > * { display: none; }
-        #zone-rapport { display: block !important; }
-        body { background: #fff; }
-        .bloc, .panel { box-shadow: none; border: 1px solid #ccc; }
+        html, body { background: #fff !important; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        header, nav, #toast, .overlay, .gate, .no-print { display: none !important; }
+        main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+        main > *:not(#zone-rapport) { display: none !important; }
+        .rp-tete { border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+        .rp-logo { height: 40px; }
+        .rp-kpis { gap: 8px; margin-bottom: 10px; }
+        .rp-kpi { padding: 8px 6px; border-radius: 8px; box-shadow: none; }
+        .rp-kpi .v { font-size: 16px; }
+        .rp-sec { box-shadow: none; border-radius: 8px; margin-bottom: 10px; }
+        .rp-top { border-radius: 8px; margin-bottom: 10px; padding: 8px 14px; }
+        .rp-t { font-size: 11px; }
+        .rp-t th, .rp-t td { padding: 5px 10px; }
+        .rp-mvt td { padding: 3px 10px; font-size: 10.5px; }
+        .rp-sec h3 { break-after: avoid; page-break-after: avoid; }
+        .rp-pied { margin: 4px 0 0; }
       }
     </style>
   </head>
@@ -652,13 +725,13 @@
           var vGra = mvs.filter(function (m) { return m.produitId === p.id && m.type === "gratuit"; });
           var achat = mvs.filter(function (m) { return m.produitId === p.id && m.type === "achat"; });
           return {
-            nom: p.nom, icone: p.icone, prix: p.prix,
+            nom: p.nom, icone: p.icone, iconeFichier: fichierIcone(p), prix: p.prix,
             vendusPayants: vPay.reduce(function (s, m) { return s + m.quantite; }, 0),
             offerts: vGra.reduce(function (s, m) { return s + m.quantite; }, 0),
             recette: vPay.reduce(function (s, m) { return s + m.montant; }, 0),
             achetes: achat.reduce(function (s, m) { return s + m.quantite; }, 0),
             coutAchats: achat.reduce(function (s, m) { return s + Math.abs(m.montant); }, 0),
-            stockFin: p.sansStock ? null : p.stock
+            stockFin: p.sansStock ? null : (p.variantes && p.variantes.length ? p.variantes.reduce(function (s, v) { return s + v.stock; }, 0) : p.stock)
           };
         });
         // Détail par variante (sous-préparations : Jambon beurre, Mars, etc.)
@@ -669,7 +742,7 @@
             var vGra = mvs.filter(function (m) { return m.varianteId === v.id && m.type === "gratuit"; });
             if (vPay.length + vGra.length === 0) return; // seulement celles vendues
             parVariante.push({
-              produit: p.nom, nom: v.nom, prix: v.prix,
+              produit: p.nom, nom: v.nom, prix: v.prix, icone: p.icone, iconeFichier: v.iconeFichier || null,
               vendusPayants: vPay.reduce(function (s, m) { return s + m.quantite; }, 0),
               offerts: vGra.reduce(function (s, m) { return s + m.quantite; }, 0),
               recette: vPay.reduce(function (s, m) { return s + m.montant; }, 0),
@@ -718,81 +791,148 @@
         };
       }
 
-      function svgBarres(items) {
-        var max = 1;
-        items.forEach(function (i) { if (i.recette > max) max = i.recette; });
-        var h = items.length * 32 + 8;
-        var s = '<svg viewBox="0 0 400 ' + h + '" style="width:100%;height:auto;font-family:Inter,system-ui,sans-serif">';
-        items.forEach(function (it, i) {
-          var y = i * 32 + 4;
-          var w = (it.recette / max) * 250;
-          s += '<text x="0" y="' + (y + 16) + '" font-size="13" fill="#0a0a0a">' + it.icone + " " + esc(it.nom) + '</text>';
-          s += '<rect x="120" y="' + y + '" width="' + Math.max(2, w) + '" height="24" rx="6" fill="#FFD500"/>';
-          s += '<text x="' + (126 + Math.max(2, w)) + '" y="' + (y + 17) + '" font-size="12" font-weight="bold" fill="#0a0a0a">' + euro(it.recette) + '</text>';
-        });
-        return s + '</svg>';
+      function fichierIcone(p) {
+        if (p.iconeFichier) return p.iconeFichier;
+        var v = (p.variantes || []).find(function (x) { return x.iconeFichier; });
+        return v ? v.iconeFichier : null;
       }
+      function imgRapport(fichier, emoji, t) {
+        var e = emoji || "•";
+        if (fichier) {
+          return '<img class="rp-img" src="icone/' + esc(fichier) + '" alt="" style="width:' + t + 'px;height:' + t + 'px" onerror="this.replaceWith(document.createTextNode(\'' + e + '\'))">';
+        }
+        return '<span class="rp-emo" style="width:' + t + 'px;font-size:' + Math.round(t * 0.7) + 'px">' + e + '</span>';
+      }
+      // Anciens rapports : l'image n'était pas conservée, on la retrouve par le nom
+      function fichierRapportProduit(p) {
+        if (p.iconeFichier) return p.iconeFichier;
+        var cur = etat.produits.find(function (x) { return x.nom === p.nom; });
+        return cur ? fichierIcone(cur) : null;
+      }
+      function fichierRapportVariante(v) {
+        if (v.iconeFichier) return v.iconeFichier;
+        var cur = etat.produits.find(function (x) { return x.nom === v.produit; });
+        var cv = cur && (cur.variantes || []).find(function (x) { return x.nom === v.nom; });
+        return cv ? (cv.iconeFichier || null) : null;
+      }
+      var TYPE_MVT = { vente: ["Vente", "t-vente"], gratuit: ["Offert", "t-gratuit"], achat: ["Achat", "t-achat"], sortie: ["Dépense", "t-sortie"] };
 
       function htmlRapportDetail(r) {
         var res = r.resume;
-        var dateTxt = new Date(r.dateCloture).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-        var heureTxt = new Date(r.dateCloture).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-        var h = '<div id="zone-rapport">';
-        h += '<div class="bloc" style="border-left:6px solid #FFD500"><div style="padding:16px">' +
-          '<p style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#6B6B66">Fianchetto du Roi — Buvette</p>' +
-          '<h2 style="margin:6px 0 4px;text-transform:capitalize;font-size:20px;letter-spacing:0;color:#111">' + dateTxt + '</h2>' +
-          '<p style="margin:0;font-size:12px;color:#6B6B66">Clôturé à ' + heureTxt + '</p>' +
-          (periodeTxt(r.mouvements) ? '<p style="margin:4px 0 0;font-size:12px;font-weight:700">' + periodeTxt(r.mouvements) + '</p>' : '') + '</div></div>';
-        h += '<div class="stats">' +
-          '<div class="stat"><p class="l">Recettes</p><p class="v" style="color:#0b7a44">' + euro(res.totalEntrees) + '</p></div>' +
-          '<div class="stat"><p class="l">Vendus (payants)</p><p class="v">' + res.nbVentes + '</p></div>' +
-          '<div class="stat"><p class="l">Offerts</p><p class="v">' + res.nbGratuits + '</p></div></div>';
-        h += '<div class="deux" style="margin-bottom:12px">' +
-          '<div class="card-ent"><p class="l">Total entrées</p><p class="v">+' + euro(res.totalEntrees) + '</p></div>' +
-          '<div class="card-sor"><p class="l">Total sorties</p><p class="v">−' + euro(res.totalAchats + res.totalSorties) + '</p></div></div>';
-        h += '<div class="solde"><div><p class="l">Solde</p>' +
-          '<p class="v" style="color:' + (res.solde >= 0 ? "#4ade80" : "#f87171") + '">' + (res.solde >= 0 ? "+" : "") + euro(res.solde) + '</p></div>' +
-          '<div style="text-align:right"><p class="l">Caisse à la clôture</p><p style="font-weight:700;margin:4px 0 0">' + euro(res.caisseFin) + '</p></div></div>';
+        var dc = new Date(r.dateCloture);
+        var dateTxt = dc.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        var heureTxt = dc.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        var periode = periodeTxt(r.mouvements);
+        var logoEl = document.querySelector(".marque .logo");
+        var signe = function (n) { return !n ? euro(0) : (n > 0 ? "+" : "−") + euro(Math.abs(n)); };
+        var h = '<div id="zone-rapport" class="rp">';
 
-        if (res.top) {
-          h += '<div class="bloc"><div style="padding:14px 16px;background:#FFD500;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
-            '<b>🏆 Best-seller du jour</b><span style="font-weight:800">' + esc(res.top.nom) + " — " + res.top.score + " article(s) · " + euro(res.top.recette) + '</span></div></div>';
+        // En-tête
+        h += '<div class="rp-tete"><div class="rp-marque">' + (logoEl ? '<img class="rp-logo" src="' + logoEl.src + '" alt="">' : '') +
+          '<div><p class="rp-club">Fianchetto du Roi</p><p class="rp-sous">Buvette · Club d\'échecs de Rosporden</p></div></div>' +
+          '<div class="rp-date"><p class="rp-titre">Rapport de buvette</p><p class="rp-jour">' + dateTxt + '</p>' +
+          (periode ? '<p class="rp-meta">' + periode + '</p>' : '') +
+          '<p class="rp-meta">Clôturé à ' + heureTxt + '</p></div></div>';
+
+        // Chiffres clés
+        h += '<div class="rp-kpis">' +
+          '<div class="rp-kpi"><p class="l">Recettes</p><p class="v pos">' + euro(res.totalEntrees) + '</p></div>' +
+          '<div class="rp-kpi"><p class="l">Articles vendus</p><p class="v">' + res.nbVentes + '</p></div>' +
+          '<div class="rp-kpi"><p class="l">Offerts</p><p class="v">' + res.nbGratuits + '</p></div>' +
+          '<div class="rp-kpi solde"><p class="l">Solde</p><p class="v ' + (res.solde >= 0 ? "ok" : "ko") + '">' + signe(res.solde) + '</p></div></div>';
+
+        // Bilan financier
+        h += '<div class="rp-sec insecable"><h3>Bilan financier</h3><table class="rp-t rp-fin"><tbody>' +
+          '<tr><td>Recettes des ventes (' + res.nbVentes + ' article' + (res.nbVentes > 1 ? "s" : "") + ')</td><td class="pos">' + signe(res.totalEntrees) + '</td></tr>' +
+          '<tr><td>Achats de produits (' + res.nbAchats + ')</td><td class="neg">' + signe(-res.totalAchats) + '</td></tr>' +
+          '<tr><td>Dépenses libres (' + res.nbSorties + ')</td><td class="neg">' + signe(-res.totalSorties) + '</td></tr>' +
+          '<tr class="rp-total"><td>Solde</td><td class="' + (res.solde >= 0 ? "pos" : "neg") + '">' + signe(res.solde) + '</td></tr>' +
+          '<tr><td>En caisse à la clôture</td><td><b>' + euro(res.caisseFin) + '</b></td></tr></tbody></table></div>';
+
+        // Best-seller
+        if (res.top && res.top.score > 0) {
+          var topP = res.parProduit.find(function (p) { return p.nom === res.top.nom; });
+          h += '<div class="rp-top insecable">' + (topP ? imgRapport(fichierRapportProduit(topP), topP.icone, 40) : '') +
+            '<div class="rp-top-txt"><p class="l">Best-seller</p><p class="n">' + esc(res.top.nom) + '</p></div>' +
+            '<p class="rp-top-s">' + res.top.score + ' article' + (res.top.score > 1 ? "s" : "") + ' · ' + euro(res.top.recette) + '</p></div>';
         }
 
-        h += '<div class="bloc"><h3>Recettes par produit</h3><div style="padding:12px 16px">' +
-          svgBarres(res.parProduit.filter(function (p) { return p.recette > 0; })) + '</div></div>';
+        // Ventes par produit (préparations en sous-lignes)
+        var vendus = res.parProduit.filter(function (p) { return p.vendusPayants + p.offerts > 0; });
+        var nonVendus = res.parProduit.filter(function (p) { return p.vendusPayants + p.offerts === 0; });
+        var maxRec = 0;
+        vendus.forEach(function (p) { if (p.recette > maxRec) maxRec = p.recette; });
+        var totV = 0, totO = 0, totR = 0;
+        h += '<div class="rp-sec"><h3>Ventes par produit</h3>';
+        if (vendus.length === 0) {
+          h += '<p class="vide">Aucune vente.</p>';
+        } else {
+          h += '<table class="rp-t"><thead><tr><th>Produit</th><th>Vendus</th><th>Offerts</th><th>Recette</th></tr></thead><tbody>';
+          vendus.forEach(function (p) {
+            totV += p.vendusPayants; totO += p.offerts; totR += p.recette;
+            var subs = (res.parVariante || []).filter(function (v) { return v.produit === p.nom; });
+            h += '<tr><td><div class="rp-prod">' + imgRapport(fichierRapportProduit(p), p.icone, 34) +
+              '<div><b>' + esc(p.nom) + '</b>' + (subs.length ? "" : '<small>' + euro(p.prix) + '</small>') + '</div></div></td>' +
+              '<td><b>' + p.vendusPayants + '</b></td><td>' + (p.offerts || "—") + '</td>' +
+              '<td><b>' + euro(p.recette) + '</b>' + (maxRec > 0 ? '<div class="rp-barre"><i style="width:' + Math.round(p.recette / maxRec * 100) + '%"></i></div>' : '') + '</td></tr>';
+            subs.forEach(function (v) {
+              h += '<tr class="rp-sub"><td><div class="rp-prod">' + imgRapport(fichierRapportVariante(v), v.icone, 24) +
+                '<div>' + esc(v.nom) + '<small>' + euro(v.prix) + '</small></div></div></td>' +
+                '<td>' + v.vendusPayants + '</td><td>' + (v.offerts || "—") + '</td><td>' + euro(v.recette) + '</td></tr>';
+            });
+          });
+          h += '<tr class="rp-total"><td>Total</td><td>' + totV + '</td><td>' + totO + '</td><td>' + euro(totR) + '</td></tr></tbody></table>';
+        }
+        if (nonVendus.length) {
+          h += '<p class="rp-note">Non vendus : ' + nonVendus.map(function (p) { return esc(p.nom); }).join(", ") + '</p>';
+        }
+        h += '</div>';
 
-        h += '<div class="bloc"><h3>Détail par produit</h3><div style="overflow-x:auto"><table class="rap"><tr>' +
-          '<th>Produit</th><th>Prix</th><th>Vendus</th><th>Offerts</th><th>Recette</th><th>Achetés</th><th>Coût achats</th><th>Stock fin</th></tr>';
-        res.parProduit.forEach(function (p) {
-          h += '<tr><td>' + p.icone + " " + esc(p.nom) + '</td><td>' + euro(p.prix) + '</td><td><b>' + p.vendusPayants + '</b></td><td>' + p.offerts + '</td><td><b>' + euro(p.recette) + '</b></td><td>' + p.achetes + '</td><td>' + euro(p.coutAchats) + '</td><td>' + (p.stockFin == null ? "—" : p.stockFin) + '</td></tr>';
+        // Achats et stock final
+        var lignesStock = res.parProduit.filter(function (p) { return p.achetes > 0 || p.stockFin != null; });
+        if (lignesStock.length) {
+          h += '<div class="rp-sec insecable"><h3>Achats et stock final</h3><table class="rp-t"><thead><tr><th>Produit</th><th>Acheté</th><th>Coût</th><th>Stock final</th></tr></thead><tbody>';
+          lignesStock.forEach(function (p) {
+            h += '<tr><td><div class="rp-prod">' + imgRapport(fichierRapportProduit(p), p.icone, 26) + '<b>' + esc(p.nom) + '</b></div></td>' +
+              '<td>' + (p.achetes || "—") + '</td><td>' + (p.coutAchats ? euro(p.coutAchats) : "—") + '</td>' +
+              '<td><b>' + (p.stockFin == null ? "à la commande" : p.stockFin) + '</b></td></tr>';
+          });
+          h += '</tbody></table></div>';
+        }
+
+        // Répartition horaire
+        var hs = Object.keys(res.horaires || {}).sort(function (a, b) { return a - b; });
+        if (hs.length) {
+          var maxH = 0;
+          hs.forEach(function (k) { if (res.horaires[k].montant > maxH) maxH = res.horaires[k].montant; });
+          h += '<div class="rp-sec insecable"><h3>Répartition horaire</h3><table class="rp-t"><thead><tr><th>Créneau</th><th>Vendus</th><th>Offerts</th><th>Recette</th></tr></thead><tbody>';
+          hs.forEach(function (k) {
+            var hh = res.horaires[k];
+            h += '<tr><td><b>' + k + 'h – ' + (Number(k) + 1) + 'h</b></td><td>' + hh.ventes + '</td><td>' + (hh.gratuits || "—") + '</td>' +
+              '<td><b>' + euro(hh.montant) + '</b>' + (maxH > 0 ? '<div class="rp-barre"><i style="width:' + Math.round(hh.montant / maxH * 100) + '%"></i></div>' : '') + '</td></tr>';
+          });
+          h += '</tbody></table></div>';
+        }
+
+        // Détail des mouvements (ordre chronologique, sans limite de hauteur)
+        var tri = r.mouvements.slice().sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+        h += '<div class="rp-sec"><h3>Détail des mouvements (' + tri.length + ')</h3><table class="rp-t rp-mvt"><thead><tr><th>Heure</th><th>Type</th><th>Libellé</th><th>Qté</th><th>Montant</th></tr></thead><tbody>';
+        var jourPrec = "";
+        tri.forEach(function (m) {
+          var d = new Date(m.date);
+          var jour = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+          if (jour !== jourPrec) { h += '<tr class="rp-jour-ligne"><td colspan="5">' + jour + '</td></tr>'; jourPrec = jour; }
+          var tp = TYPE_MVT[m.type] || [m.type, ""];
+          h += '<tr><td class="nw">' + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + '</td>' +
+            '<td><span class="rp-type ' + tp[1] + '">' + tp[0] + '</span></td>' +
+            '<td>' + esc(m.produitNom) + '</td><td class="nw">' + (m.quantite > 1 ? "×" + m.quantite : "") + '</td>' +
+            '<td class="nw ' + (m.montant > 0 ? "pos" : m.montant < 0 ? "neg" : "nul") + '">' + signe(m.montant) + '</td></tr>';
         });
-        h += '</table></div></div>';
+        h += '</tbody></table></div>';
 
-        if (res.parVariante && res.parVariante.length > 0) {
-          h += '<div class="bloc"><h3>Détail par préparation</h3><div style="overflow-x:auto"><table class="rap"><tr>' +
-            '<th>Produit</th><th>Préparation</th><th>Prix</th><th>Vendus</th><th>Offerts</th><th>Recette</th><th>Stock fin</th></tr>';
-          res.parVariante.forEach(function (v) {
-            h += '<tr><td>' + esc(v.produit) + '</td><td><b>' + esc(v.nom) + '</b></td><td>' + euro(v.prix) + '</td><td><b>' + v.vendusPayants + '</b></td><td>' + v.offerts + '</td><td><b>' + euro(v.recette) + '</b></td><td>' + (v.stockFin == null ? "—" : v.stockFin) + '</td></tr>';
-          });
-          h += '</table></div></div>';
-          h += '<div class="bloc"><h3>Recettes par préparation</h3><div style="padding:12px 16px">' +
-            svgBarres(res.parVariante.map(function (v) { return { nom: v.nom, icone: "•", recette: v.recette }; }).filter(function (v) { return v.recette > 0; })) + '</div></div>';
-        }
+        h += '<p class="rp-pied">Fianchetto du Roi — Buvette · Rapport généré le ' + new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + '</p></div>';
 
-        if (res.horaires && Object.keys(res.horaires).length > 0) {
-          h += '<div class="bloc"><h3>Répartition horaire</h3><div style="overflow-x:auto"><table class="rap"><tr>' +
-            '<th>Heure</th><th>Vendus</th><th>Offerts</th><th>Recette</th></tr>';
-          Object.keys(res.horaires).sort(function (a, b) { return a - b; }).forEach(function (hHeure) {
-            var hh = res.horaires[hHeure];
-            h += '<tr><td><b>' + hHeure + 'h</b></td><td>' + hh.ventes + '</td><td>' + hh.gratuits + '</td><td><b>' + euro(hh.montant) + '</b></td></tr>';
-          });
-          h += '</table></div></div>';
-        }
-
-        h += '<div class="bloc"><h3>Historique complet (' + r.mouvements.length + ' mouvements)</h3><ul>' + htmlMouvements(r.mouvements, false) + '</ul></div></div>';
-
-        h += '<div class="deux" style="margin-bottom:12px">' +
+        h += '<div class="deux no-print" style="margin-bottom:12px">' +
           '<button class="btn btn-noir" data-act="imprimer">🖨️ Imprimer / PDF</button>' +
           '<button class="btn btn-gris" data-act="retour-rapports">← Retour aux rapports</button></div>';
         return h;
@@ -1532,7 +1672,16 @@
         if (act === "cmd-gratuit" && commande.length) enregistrerCommande(false);
         if (act === "cmd-vider") { commande = []; rendre(); }
         if (act === "retour-rapports") { rapportVu = null; rendre(); }
-        if (act === "imprimer") { window.print(); }
+        if (act === "imprimer") {
+          var rr = etat.bilans.find(function (x) { return x.id === rapportVu; });
+          var ancienTitre = document.title;
+          if (rr) {
+            var dd = new Date(rr.dateCloture);
+            document.title = "Rapport buvette " + dd.getFullYear() + "-" + String(dd.getMonth() + 1).padStart(2, "0") + "-" + String(dd.getDate()).padStart(2, "0");
+          }
+          window.print();
+          document.title = ancienTitre;
+        }
         if (act === "cloturer") {
           demanderConfirmation("Clôturer la journée ? Un rapport complet sera archivé dans l'onglet Rapports, puis le bilan sera remis à zéro (produits et stock conservés).", function () {
             if (etat.mouvements.length > 0) {
