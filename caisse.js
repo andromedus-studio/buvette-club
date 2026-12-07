@@ -22,7 +22,7 @@ function argent(id) {
 function dialogCaisse(titre, contenu, action) {
   var ancien = document.getElementById('dialog-caisse'); if (ancien) ancien.remove();
   var el = document.createElement('div'); el.id = 'dialog-caisse'; el.className = 'overlay haut'; el.style.display = 'flex';
-  el.innerHTML = '<div class="sheet"><h2>'+esc(titre)+'</h2>'+contenu+'<p id="erreur-caisse" role="alert"></p><div class="deux"><button class="btn btn-gris" id="caisse-annuler">Annuler</button><button class="btn btn-noir" id="caisse-valider">Valider</button></div></div>';
+  el.innerHTML = '<div class="sheet"><h2>'+esc(titre)+'</h2>'+contenu+'<p id="erreur-caisse" role="alert"></p><div class="deux"><button class="btn btn-noir" id="caisse-valider">Valider</button><button class="btn btn-gris" id="caisse-annuler">Annuler</button></div></div>';
   document.body.appendChild(el);
   document.getElementById('caisse-annuler').onclick = function(){el.remove();};
   document.getElementById('caisse-valider').onclick = function(){try{action(el);}catch(err){document.getElementById('erreur-caisse').textContent=err.message;}};
