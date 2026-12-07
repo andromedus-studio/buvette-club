@@ -53,7 +53,7 @@ function telecharger(nom,contenu,type) {var a=document.createElement('a'),u=URL.
 function verifierImport(d) {
   if(!d || !Array.isArray(d.produits) || !d.produits.length || !Array.isArray(d.mouvements) || !Array.isArray(d.bilans) || !Number.isFinite(d.caisse)) throw Error('Sauvegarde invalide.');
   var ids=new Set(); d.produits.forEach(function(p){if(typeof p.id!=='string'||ids.has(p.id)||typeof p.nom!=='string'||!Number.isFinite(p.prix)||p.prix<0||!Number.isInteger(p.stock)||p.stock<0||!Array.isArray(p.variantes))throw Error('Produit invalide.');ids.add(p.id);p.variantes.forEach(function(v){if(typeof v.id!=='string'||typeof v.nom!=='string'||!Number.isFinite(v.prix)||v.prix<0||!Number.isInteger(v.stock)||v.stock<0)throw Error('Variante invalide.');});});
-  d.mouvements.forEach(function(m){if(typeof m.id!=='string'||typeof m.produitNom!=='string'||!Number.isFinite(m.montant)||!Number.isInteger(m.quantite)||m.quantite<1||!['vente','gratuit','achat','sortie'].includes(m.type)||!Number.isFinite(Date.parse(m.date)))throw Error('Mouvement invalide.');});
+  d.mouvements.forEach(function(m){if(typeof m.id!=='string'||typeof m.produitNom!=='string'||!Number.isFinite(m.montant)||!Number.isInteger(m.quantite)||m.quantite<1||!['vente','gratuit','achat','sortie','inscription','prix','depot','retrait'].includes(m.type)||!Number.isFinite(Date.parse(m.date)))throw Error('Mouvement invalide.');});
   d.bilans.forEach(function(b){if(typeof b.id!=='string'||!b.resume||!Array.isArray(b.mouvements)||!Array.isArray(b.resume.parProduit)||!Number.isFinite(Date.parse(b.dateCloture)))throw Error('Rapport invalide.');});
   return normaliserCaisse(d);
 }
