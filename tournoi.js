@@ -1,17 +1,18 @@
-/* Pôle Tournoi (inscriptions & prix) et retrait/dépôt de caisse — v2.1.1.
-   Même caisse de fond ; suivi séparé dans le bilan et le rapport.
-   Tout est regroupé dans le Bilan. Réservé au rôle responsable. */
+/* Tournoi & caisse — v2.1.2. Un seul cadre dans le Bilan :
+   Inscription / Prix (net Tournoi) et Retrait / Dépôt (Divers, hors bar).
+   Même caisse de fond. Réservé au rôle responsable. */
 'use strict';
-var TYPES_TOURNOI = ['inscription', 'prix'];
-var TYPES_CAISSE = ['depot', 'retrait'];
+var TYPES_ENTRANT = ['depot', 'inscription'];
+var TYPES_TOUS = ['inscription', 'prix', 'retrait', 'depot'];
 function attenduEspeces() { return centimes(etat.fond) + centimes(etat.caisse); }
-function sensMouvement(type) { return (type === 'depot' || type === 'inscription'); }
+function sensMouvement(type) { return TYPES_ENTRANT.indexOf(type) >= 0; }
+function estTournoi(type) { return type === 'inscription' || type === 'prix'; }
 
 function enregistrerMouvementCaisse(type, libelle, montant) {
   if (sensMouvement(type)) etat.caisse = (centimes(etat.caisse) + centimes(montant)) / 100;
   else etat.caisse = (centimes(etat.caisse) - centimes(montant)) / 100;
   etat.mouvements.unshift({ id: nouvelId(), date: new Date().toISOString(), type: type,
-    pole: TYPES_TOURNOI.indexOf(type) >= 0 ? 'tournoi' : 'caisse',
+    pole: estTournoi(type) ? 'tournoi' : 'caisse',
     produitId: null, produitNom: libelle, quantite: 1,
     montant: sensMouvement(type) ? montant : -montant });
   if (sauver() === false) return;
@@ -28,16 +29,17 @@ function annulerMouvementCaisse(id) {
   flash('↩️ Mouvement annulé : ' + m.produitNom);
   rendre();
 }
-function validerSaisie(libelleId, montantId, avecPlafond) {
+function validerSaisie(typeId, libelleId, montantId) {
+  var type = document.getElementById(typeId).value;
   var libelle = (document.getElementById(libelleId).value || '').trim();
   if (!libelle) { flash('⚠️ Écris le nom / détail'); return null; }
   var montant;
   try { montant = argent(montantId); }
   catch (err) { flash('⚠️ ' + err.message); return null; }
-  if (avecPlafond && centimes(montant) > attenduEspeces()) {
+  if (!sensMouvement(type) && centimes(montant) > attenduEspeces()) {
     flash('⚠️ Pas assez d\'espèces en caisse (' + euro(attenduEspeces() / 100) + ')'); return null;
   }
-  return { libelle: libelle, montant: montant };
+  return { type: type, libelle: libelle, montant: montant };
 }
 function totauxPoles() {
   var t = { insc: 0, inscN: 0, prix: 0, prixN: 0, ret: 0, dep: 0, ent: 0, sor: 0 };
@@ -61,7 +63,7 @@ function panelHtml(id, titre, corps) {
 var annulerPrecedent = annulerMouvement;
 annulerMouvement = function (id) {
   var m = etat.mouvements.find(function (x) { return x.id === id; });
-  if (m && TYPES_TOURNOI.concat(TYPES_CAISSE).indexOf(m.type) >= 0) { annulerMouvementCaisse(id); return; }
+  if (m && TYPES_TOUS.indexOf(m.type) >= 0) { annulerMouvementCaisse(id); return; }
   annulerPrecedent(id);
 };
 // ---------- Rapport : totaux et sections ----------
@@ -100,7 +102,7 @@ htmlRapportDetail = function (r) {
   }
   var c = r.resume.caisseMvts;
   if (c && (c.depots > 0 || c.retraits > 0)) {
-    sections += '<div class="rp-sec insecable"><h3>💳 Dépôts / retraits de caisse</h3><table class="rp-t"><thead><tr><th>Détail</th><th>Type</th><th>Montant</th></tr></thead><tbody>';
+    sections += '<div class="rp-sec insecable"><h3>💳 Divers — dépôts / retraits de caisse</h3><table class="rp-t"><thead><tr><th>Détail</th><th>Type</th><th>Montant</th></tr></thead><tbody>';
     c.liste.sort(function (a, b) { return a.date.localeCompare(b.date); }).forEach(function (m) {
       sections += '<tr><td>' + esc(m.produitNom) + '</td><td>' + (m.type === 'depot' ? '➕ Dépôt' : '➖ Retrait') +
         '</td><td class="nw" style="color:' + (m.type === 'depot' ? '#0b7a44' : '#b3261e') + '"><b>' +
@@ -111,40 +113,39 @@ htmlRapportDetail = function (r) {
   }
   return sections ? h.replace('<div class="rp-sec insecable"><h3>Bilan financier', sections + '<div class="rp-sec insecable"><h3>Bilan financier') : h;
 };
-// ---------- Interface : tout regroupé dans le Bilan ----------
+// ---------- Interface Bilan : séparation + cadre unique ----------
 var rendreTournoiPrecedent = rendre;
 rendre = function () {
   rendreTournoiPrecedent();
   if (!fb.local && (typeof peut !== 'function' || !peut('responsable'))) return;
   var main = document.getElementById('main'); if (!main) return;
   var t = totauxPoles();
-  if (onglet === 'bilan' && !document.getElementById('tournoi-actions')) {
-    var p1 = panelHtml('tournoi-actions', '🏆 Tournoi — inscriptions, prix &amp; caisse',
-      '<label>Nom / détail<input id="t-libelle" placeholder="Nom du joueur ou du prix"></label>' +
-      '<label>Montant (€)<input id="t-montant" inputmode="decimal" type="number" min="0" step="0.01" value="0"></label>' +
-      '<div class="deux" style="margin-top:8px"><button class="btn btn-noir" id="t-inscription">📝 Inscription</button>' +
-      '<button class="btn btn-gris" id="t-prix" style="border:2px solid var(--noir)">🥇 Prix en argent</button></div>' +
-      '<p style="font-size:12px;color:var(--muet);margin:12px 0 0;border-top:1px solid var(--bord);padding-top:10px">Pour sortir des billets (achat de lots…) ou remettre de l\'argent dans la caisse :</p>' +
-      '<label>Détail<input id="c-libelle"></label>' +
-      '<label>Montant (€)<input id="c-montant" inputmode="decimal" type="number" min="0" step="0.01" value="0"></label>' +
-      '<div class="deux" style="margin-top:8px"><button class="btn btn-gris" id="c-retrait" style="border:2px solid var(--noir)">➖ Retrait de caisse</button>' +
-      '<button class="btn btn-noir" id="c-depot">➕ Dépôt en caisse</button></div>');
+  if (onglet === 'bilan' && !document.getElementById('tournoi-bilan')) {
+    var p1 = panelHtml('tournoi-bilan', 'Bar / Buvette &amp; Tournoi',
+      '<div class="deux">' +
+      '<div class="bloc" style="margin:0"><h3 style="padding:10px 14px">🍺 Bar / Buvette</h3><div style="padding:12px 14px">' +
+      '<p style="margin:0;font-size:13px;color:var(--muet)">Recettes <b>' + euro(t.ent) + '</b> · Sorties <b>' + euro(t.sor) + '</b></p>' +
+      '<p style="margin:6px 0 0;font-size:20px;font-weight:800;color:' + (t.netBar >= 0 ? 'var(--ok)' : 'var(--ko)') + '">Net : ' + (t.netBar >= 0 ? '+' : '') + euro(t.netBar) + '</p></div></div>' +
+      '<div class="bloc" style="margin:0;border:2px solid var(--noir)"><h3 style="padding:10px 14px">🏆 Tournoi</h3><div style="padding:12px 14px">' +
+      '<p style="margin:0;font-size:13px;color:var(--muet)">Inscriptions <b>' + euro(t.insc) + '</b> (' + t.inscN + ') · Prix <b>' + euro(t.prix) + '</b> (' + t.prixN + ')</p>' +
+      '<p style="margin:6px 0 0;font-size:20px;font-weight:800;color:' + (t.netTournoi >= 0 ? 'var(--ok)' : 'var(--ko)') + '">Net : ' + (t.netTournoi >= 0 ? '+' : '') + euro(t.netTournoi) + '</p></div></div></div>' +
+      '<p style="font-size:12px;color:var(--muet);margin:8px 0 0">Divers (retraits pour lots, dépôts) : <b>' + euro(t.dep - t.ret) + '</b> — hors recettes et dépenses du bar</p>');
     main.prepend(p1);
-    document.getElementById('t-inscription').onclick = function () {
-      var v = validerSaisie('t-libelle', 't-montant', false); if (!v) return;
-      enregistrerMouvementCaisse('inscription', v.libelle, v.montant);
-    };
-    document.getElementById('t-prix').onclick = function () {
-      var v = validerSaisie('t-libelle', 't-montant', true); if (!v) return;
-      enregistrerMouvementCaisse('prix', v.libelle, v.montant);
-    };
-    document.getElementById('c-retrait').onclick = function () {
-      var v = validerSaisie('c-libelle', 'c-montant', true); if (!v) return;
-      enregistrerMouvementCaisse('retrait', v.libelle, v.montant);
-    };
-    document.getElementById('c-depot').onclick = function () {
-      var v = validerSaisie('c-libelle', 'c-montant', false); if (!v) return;
-      enregistrerMouvementCaisse('depot', v.libelle, v.montant);
+  }
+  if (onglet === 'bilan' && !document.getElementById('caisse-mvts')) {
+    var p2 = panelHtml('caisse-mvts', '🏆 / 💳 Inscription, prix, retrait, dépôt',
+      '<label>Type de mouvement<select id="m-type">' +
+      '<option value="inscription">📝 Inscription (argent entrant — Tournoi)</option>' +
+      '<option value="prix">🥇 Prix en argent (argent sortant — Tournoi)</option>' +
+      '<option value="retrait">➖ Retrait de caisse (Divers)</option>' +
+      '<option value="depot">➕ Dépôt en caisse (Divers)</option></select></label>' +
+      '<label>Nom / détail<input id="m-libelle"></label>' +
+      '<label>Montant (€)<input id="m-montant" inputmode="decimal" type="number" min="0" step="0.01" value="0"></label>' +
+      '<button class="btn btn-noir" id="m-valider" style="margin-top:8px">Enregistrer</button>');
+    main.prepend(p2);
+    document.getElementById('m-valider').onclick = function () {
+      var v = validerSaisie('m-type', 'm-libelle', 'm-montant'); if (!v) return;
+      enregistrerMouvementCaisse(v.type, v.libelle, v.montant);
     };
   }
 };
