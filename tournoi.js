@@ -1,6 +1,7 @@
-/* Tournoi & caisse — v2.1.2. Un seul cadre dans le Bilan :
-   Inscription / Prix (net Tournoi) et Retrait / Dépôt (Divers, hors bar).
-   Même caisse de fond. Réservé au rôle responsable. */
+/* Tournoi & caisse — v2.1.3.
+   Bilan : séparation Bar / Tournoi + cadre unique (inscription, prix, retrait, dépôt).
+   Dépense libre : case CB (carte du club) → caisse non déduite.
+   Historique du bilan : icônes des produits + badge CB. */
 'use strict';
 var TYPES_ENTRANT = ['depot', 'inscription'];
 var TYPES_TOUS = ['inscription', 'prix', 'retrait', 'depot'];
@@ -59,6 +60,17 @@ function panelHtml(id, titre, corps) {
   var el = document.createElement('section'); el.className = 'panel'; el.id = id;
   el.innerHTML = '<h2>' + titre + '</h2>' + corps; return el;
 }
+// ---------- Dépense libre : case CB (carte du club) ----------
+var sortiePrecedente = enregistrerSortie;
+enregistrerSortie = function (libelle, montant, date) {
+  var cb = document.getElementById('inp-cb');
+  if (!(cb && cb.checked)) return sortiePrecedente(libelle, montant, date);
+  etat.mouvements.unshift({ id: nouvelId(), date: date || new Date().toISOString(), type: 'sortie', cb: true,
+    produitId: null, produitNom: libelle, quantite: 1, montant: -montant });
+  if (sauver() === false) return;
+  flash('💳 Dépense CB enregistrée : ' + libelle + ' (' + euro(montant) + ') — caisse inchangée');
+  rendre();
+};
 // ---------- Annulation des nouveaux types ----------
 var annulerPrecedent = annulerMouvement;
 annulerMouvement = function (id) {
@@ -113,12 +125,53 @@ htmlRapportDetail = function (r) {
   }
   return sections ? h.replace('<div class="rp-sec insecable"><h3>Bilan financier', sections + '<div class="rp-sec insecable"><h3>Bilan financier') : h;
 };
-// ---------- Interface Bilan : séparation + cadre unique ----------
+// ---------- Interface Bilan : séparation + cadre unique + CB + icônes ----------
+function iconeMouvement(m) {
+  var p = etat.produits.find(function (x) { return x.id === m.produitId; });
+  if (!p) return null;
+  var v = m.varianteId ? (p.variantes || []).find(function (x) { return x.id === m.varianteId; }) : null;
+  return (v && v.iconeFichier) || p.iconeFichier || (p.variantes && p.variantes.length && p.variantes[0].iconeFichier) || null;
+}
+function enrichirHistorique(main) {
+  var blocs = main.querySelectorAll('.bloc'), bloc = null;
+  blocs.forEach(function (b) { var h3 = b.querySelector('h3'); if (h3 && /Historique/i.test(h3.textContent)) bloc = b; });
+  if (!bloc) return;
+  var lis = bloc.querySelectorAll('ul > li');
+  lis.forEach(function (li, i) {
+    var m = etat.mouvements[i]; if (!m) return;
+    var gauche = li.firstElementChild; if (!gauche) return;
+    if (m.cb && !li.querySelector('.badge-cb')) {
+      var badge = document.createElement('span'); badge.className = 'badge-cb';
+      badge.style.cssText = 'background:#e8f0fe;color:#1a56c4;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700;margin-left:6px;white-space:nowrap';
+      badge.textContent = '💳 CB';
+      gauche.querySelector('b') && gauche.querySelector('b').after(badge);
+    }
+    var f = iconeMouvement(m);
+    if (f && !gauche.querySelector('.ico-mvt')) {
+      var ico = document.createElement('img'); ico.className = 'ico-mvt';
+      ico.src = 'icone/' + f; ico.alt = '';
+      ico.style.cssText = 'height:22px;max-width:30px;object-fit:contain;vertical-align:-6px;margin-right:4px';
+      gauche.querySelector('b') && gauche.querySelector('b').before(ico);
+    }
+  });
+}
 var rendreTournoiPrecedent = rendre;
 rendre = function () {
   rendreTournoiPrecedent();
   if (!fb.local && (typeof peut !== 'function' || !peut('responsable'))) return;
   var main = document.getElementById('main'); if (!main) return;
+  // Case CB dans le cadre Dépense libre
+  var inpSortie = document.getElementById('inp-montant-sortie');
+  if (inpSortie && !document.getElementById('inp-cb')) {
+    var btnSortie = main.querySelector('[data-act="sortie"]');
+    if (btnSortie) {
+      var lab = document.createElement('label');
+      lab.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer';
+      lab.innerHTML = '<input type="checkbox" id="inp-cb" style="width:auto;margin:0">💳 Payé par CB (carte du club — caisse non déduite)';
+      btnSortie.before(lab);
+    }
+  }
+  enrichirHistorique(main);
   var t = totauxPoles();
   if (onglet === 'bilan' && !document.getElementById('tournoi-bilan')) {
     var p1 = panelHtml('tournoi-bilan', 'Bar / Buvette &amp; Tournoi',
