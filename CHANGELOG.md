@@ -1,5 +1,33 @@
 # Historique des versions
 
+## 2.1.4 — 8 décembre 2026
+
+### Nouveau module `tournoi.js` (chargé après `sync-caisse.js`)
+- **Pôle Tournoi** : inscriptions et prix en argent enregistrés séparément du bar (détail obligatoire), même caisse de fond. Réservé au rôle responsable.
+- **Bilan** : deux blocs « 🍺 Bar / Buvette » (recettes, sorties, net) et « 🏆 Tournoi » (inscriptions, prix, net) ; ligne « Divers » pour les retraits/dépôts, hors recettes et dépenses du bar.
+- **Cadre unique de saisie dans le Bilan** : type de mouvement au menu déroulant (Inscription / Prix / Retrait de caisse / Dépôt en caisse) + détail + montant. Garde-fou : impossible de retirer plus que les espèces disponibles (fond + caisse).
+- **Annulation** des nouveaux types de mouvements (depot, retrait, inscription, prix) avec remise de caisse dans le bon sens.
+- **Rapport de journée** : nouvelles sections « 🏆 Tournoi — inscriptions & prix » et « 💳 Divers — dépôts / retraits de caisse » (détail horodaté, totaux, nets). Le solde du jour inclut les flux tournoi ; les dépôts/retraits restent hors solde d'exploitation.
+
+### Dépense libre payée par carte
+- Case à cocher **« 💳 Payé par CB »** dans le cadre Dépense libre : la dépense est enregistrée et visible dans le bilan, mais **la caisse n'est pas déduite** (carte du club ≠ espèces). Le contrôle de caisse de clôture reste exact.
+- Badge **« 💳 CB »** affiché sur ces mouvements dans l'historique du bilan.
+
+### Historique du bilan
+- **Icônes des produits** (images du dossier `icone/`) affichées sur les ventes et achats, variante incluse (ex : Mars, Nutella).
+- Appariement des lignes par **identifiant de mouvement** (via `data-annuler-mvt`) : icônes et badges restent sur la bonne ligne même avec les séparateurs de jour.
+
+### Corrections
+- **Inversion des boutons** dans `dialogCaisse` (`caisse.js`) : « Valider » à gauche, « Annuler » à droite, pour toutes les pop-ups (encaissement, fond de caisse, clôture).
+- **Date du jour en heure locale** (remplacement de `aujourdhui`) : plus de décalage UTC sur les saisies entre minuit et 1h du matin, qui basculaient sur la veille.
+- `verifierImport` (`caisse.js`) : les types `inscription`, `prix`, `depot`, `retrait` sont acceptés dans les restaurations JSON.
+
+### Notes techniques
+- Aucun changement des règles Firestore : les responsables peuvent déjà créer/supprimer ces mouvements ; les vendeurs ne voient pas les panneaux (`peut('responsable')`).
+- Les nouveaux mouvements passent par le même chemin de synchro (file d'attente, transaction, reçus, centimes) : rien à modifier côté `sync-core.js` ni `sync-caisse.js`.
+- Saisies antérieures au correctif horodatage (ex : course du 7 déc à 12h00) conservent leur date d'origine ; les annuler et les ressaisir les replace sur le bon jour.
+- À reporter plus tard si besoin dans le README : formule du montant attendu = fond initial + ventes + inscriptions − achats − dépenses espèces − prix versés − retraits + dépôts (les dépenses CB ne réduisent pas les espèces attendues).
+
 ## 2.0.0 — 6 décembre 2026
 
 - Ventes simultanées par transactions Firestore ciblées sur les mouvements, les stocks concernés et la caisse.
