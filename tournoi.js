@@ -1,7 +1,8 @@
-/* Tournoi & caisse — v2.1.3.
+/* Tournoi & caisse — v2.1.4.
    Bilan : séparation Bar / Tournoi + cadre unique (inscription, prix, retrait, dépôt).
    Dépense libre : case CB (carte du club) → caisse non déduite.
-   Historique du bilan : icônes des produits + badge CB. */
+   Historique du bilan : icônes produits + badge CB, appariement par identifiant.
+   Date du jour en heure locale (plus de décalage entre minuit et 1h). */
 'use strict';
 var TYPES_ENTRANT = ['depot', 'inscription'];
 var TYPES_TOUS = ['inscription', 'prix', 'retrait', 'depot'];
@@ -9,6 +10,26 @@ function attenduEspeces() { return centimes(etat.fond) + centimes(etat.caisse); 
 function sensMouvement(type) { return TYPES_ENTRANT.indexOf(type) >= 0; }
 function estTournoi(type) { return type === 'inscription' || type === 'prix'; }
 
+// ---------- Date du jour en heure locale ----------
+var aujourdhuiPrecedent = aujourdhui;
+aujourdhui = function () {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+
+// ---------- Dépense libre : case CB (carte du club) ----------
+var sortiePrecedente = enregistrerSortie;
+enregistrerSortie = function (libelle, montant, date) {
+  var cb = document.getElementById('inp-cb');
+  if (!(cb && cb.checked)) return sortiePrecedente(libelle, montant, date);
+  etat.mouvements.unshift({ id: nouvelId(), date: date || new Date().toISOString(), type: 'sortie', cb: true,
+    produitId: null, produitNom: libelle, quantite: 1, montant: -montant });
+  if (sauver() === false) return;
+  flash('💳 Dépense CB enregistrée : ' + libelle + ' (' + euro(montant) + ') — caisse inchangée');
+  rendre();
+};
+
+// ---------- Mouvements tournoi / caisse ----------
 function enregistrerMouvementCaisse(type, libelle, montant) {
   if (sensMouvement(type)) etat.caisse = (centimes(etat.caisse) + centimes(montant)) / 100;
   else etat.caisse = (centimes(etat.caisse) - centimes(montant)) / 100;
@@ -60,17 +81,6 @@ function panelHtml(id, titre, corps) {
   var el = document.createElement('section'); el.className = 'panel'; el.id = id;
   el.innerHTML = '<h2>' + titre + '</h2>' + corps; return el;
 }
-// ---------- Dépense libre : case CB (carte du club) ----------
-var sortiePrecedente = enregistrerSortie;
-enregistrerSortie = function (libelle, montant, date) {
-  var cb = document.getElementById('inp-cb');
-  if (!(cb && cb.checked)) return sortiePrecedente(libelle, montant, date);
-  etat.mouvements.unshift({ id: nouvelId(), date: date || new Date().toISOString(), type: 'sortie', cb: true,
-    produitId: null, produitNom: libelle, quantite: 1, montant: -montant });
-  if (sauver() === false) return;
-  flash('💳 Dépense CB enregistrée : ' + libelle + ' (' + euro(montant) + ') — caisse inchangée');
-  rendre();
-};
 // ---------- Annulation des nouveaux types ----------
 var annulerPrecedent = annulerMouvement;
 annulerMouvement = function (id) {
@@ -125,7 +135,7 @@ htmlRapportDetail = function (r) {
   }
   return sections ? h.replace('<div class="rp-sec insecable"><h3>Bilan financier', sections + '<div class="rp-sec insecable"><h3>Bilan financier') : h;
 };
-// ---------- Interface Bilan : séparation + cadre unique + CB + icônes ----------
+// ---------- Historique du bilan : icônes + badge CB (par identifiant) ----------
 function iconeMouvement(m) {
   var p = etat.produits.find(function (x) { return x.id === m.produitId; });
   if (!p) return null;
@@ -137,8 +147,11 @@ function enrichirHistorique(main) {
   blocs.forEach(function (b) { var h3 = b.querySelector('h3'); if (h3 && /Historique/i.test(h3.textContent)) bloc = b; });
   if (!bloc) return;
   var lis = bloc.querySelectorAll('ul > li');
-  lis.forEach(function (li, i) {
-    var m = etat.mouvements[i]; if (!m) return;
+  lis.forEach(function (li) {
+    var btn = li.querySelector('[data-annuler-mvt]');
+    if (!btn) return; // séparateur de jour
+    var m = etat.mouvements.find(function (x) { return x.id === btn.getAttribute('data-annuler-mvt'); });
+    if (!m) return;
     var gauche = li.firstElementChild; if (!gauche) return;
     if (m.cb && !li.querySelector('.badge-cb')) {
       var badge = document.createElement('span'); badge.className = 'badge-cb';
@@ -155,6 +168,7 @@ function enrichirHistorique(main) {
     }
   });
 }
+// ---------- Interface Bilan ----------
 var rendreTournoiPrecedent = rendre;
 rendre = function () {
   rendreTournoiPrecedent();
