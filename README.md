@@ -45,6 +45,8 @@ Le mode local de secours reste limité à l’appareil, sans envoi automatique d
 
 ## Sauvegardes
 
+À chaque clôture validée, le navigateur reçoit une demande de téléchargement JSON contenant l'état juste avant la clôture (mouvements de la journée, caisse, stocks et rapports précédents). Autoriser les téléchargements et vérifier la présence du fichier dans Téléchargements. Une clôture partagée peut encore être refusée lors de sa confirmation serveur : contrôler l'état de synchronisation.
+
 Dans **Admin → Sauvegarde** :
 
 - **Exporter JSON** : conserver catalogue, mouvements, fond, caisse et rapports. Effectuer un export avant toute restauration et après chaque journée.
@@ -106,3 +108,4 @@ Avant exploitation : installer les règles fournies, publier tous les fichiers, 
 - Rapport comptable : total des ventes de produits moins achats de produits de la période, autres dépenses séparées ; inscriptions et prix du tournoi séparés ; ventes et offres détaillées article par article. Ce résultat simple ne représente pas une marge sur les articles vendus, car les stocks initiaux et finaux ne sont pas valorisés. Les anciens rapports sont calculés à partir de leurs mouvements archivés.
 - Vente directe et commande : les boutons « Payant » et « Payé » enregistrent immédiatement les articles, sans écran de monnaie à rendre.
 - Menu « En cours » : aperçu provisoire du rapport de la journée ouvert aux responsables et administrateurs, actualisé avec les mouvements, imprimable sans clôturer ni archiver la journée. Les opérations locales en attente de confirmation y figurent.
+- À la clôture : téléchargement d'une sauvegarde JSON de l'état juste avant clôture, réimportable depuis Admin → Sauvegarde. La restauration remplace les données courantes et recrée les identifiants des mouvements en caisse partagée.

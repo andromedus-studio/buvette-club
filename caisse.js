@@ -39,14 +39,18 @@ function cloturerCaisse() {
   if (typeof peutCloturer === 'function' && !peutCloturer()) return;
   var revisionOuverture=etat._revision;
   var attendu=centimes(etat.fond)+centimes(etat.caisse);
-  dialogCaisse('Clôturer la caisse', '<p>Montant attendu : <b>'+euro(attendu/100)+'</b></p><label>Espèces réellement comptées (€)<input id="compte" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Observation<textarea id="observation" style="width:100%"></textarea></label><p>Le rapport conservera le fond, le comptage et l’écart. Une nouvelle caisse commencera à zéro.</p>',function(el){
+  dialogCaisse('Clôturer la caisse', '<p>Montant attendu : <b>'+euro(attendu/100)+'</b></p><label>Espèces réellement comptées (€)<input id="compte" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Observation<textarea id="observation" style="width:100%"></textarea></label><p>Le rapport conservera le fond, le comptage et l’écart. Une sauvegarde de la journée avant clôture sera téléchargée. Une nouvelle caisse commencera à zéro.</p>',function(el){
     if (!fb.local && (etat._revision !== revisionOuverture || !peutCloturer())) throw Error('La caisse a changé. Annuler puis recompter avant de clôturer.');
     var compte=argent('compte'), note=document.getElementById('observation').value.trim();
     if(centimes(compte)!==attendu && !note) throw Error('Explique l’écart de caisse dans l’observation.');
+    var sauvegarde=JSON.stringify(etat,null,2);
     var rapport=construireRapport();
     rapport.controleCaisse={fond:etat.fond,attendu:attendu/100,compte:compte,ecart:(centimes(compte)-attendu)/100,observation:note};
     etat.bilans.push(rapport); etat.mouvements=[]; etat.caisse=0; etat.fond=0; etat.session=nouvelId();
-    el.remove(); if (sauver() === false) return; rendre(); flash('Journée clôturée et contrôle archivé');
+    el.remove(); if (sauver() === false) return;
+    try { var horodatage=new Date().toISOString().replace(/[:.]/g,'-'); telecharger('buvette-avant-cloture-'+horodatage+'.json',sauvegarde,'application/json'); }
+    catch(err) { rendre(); flash('Clôture enregistrée, mais téléchargement de la sauvegarde impossible : '+err.message); return; }
+    rendre(); flash('Journée clôturée : sauvegarde demandée au navigateur');
   });
 }
 function telecharger(nom,contenu,type) {var a=document.createElement('a'),u=URL.createObjectURL(new Blob([contenu],{type:type}));a.href=u;a.download=nom;a.click();setTimeout(function(){URL.revokeObjectURL(u);},1000);}
@@ -56,6 +60,12 @@ function verifierImport(d) {
   d.mouvements.forEach(function(m){if(typeof m.id!=='string'||typeof m.produitNom!=='string'||!Number.isFinite(m.montant)||!Number.isInteger(m.quantite)||m.quantite<1||!['vente','gratuit','achat','sortie','inscription','prix','depot','retrait'].includes(m.type)||!Number.isFinite(Date.parse(m.date)))throw Error('Mouvement invalide.');});
   d.bilans.forEach(function(b){if(typeof b.id!=='string'||!b.resume||!Array.isArray(b.mouvements)||!Array.isArray(b.resume.parProduit)||!Number.isFinite(Date.parse(b.dateCloture)))throw Error('Rapport invalide.');});
   return normaliserCaisse(d);
+}
+function preparerRestauration(d) {
+  d.session=nouvelId();
+  // Les anciens mouvements restent archivés côté serveur après une clôture.
+  if(!fb.local)d.mouvements.forEach(function(m){m.id=nouvelId();});
+  return d;
 }
 rendre=function(){normaliserCaisse(etat);rendreInitial();
   if(onglet==='bilan'){
@@ -69,7 +79,7 @@ rendre=function(){normaliserCaisse(etat);rendreInitial();
     document.getElementById('main').prepend(panel);
     document.getElementById('export-json').onclick=function(){telecharger('buvette-'+aujourdhui()+'.json',JSON.stringify(etat,null,2),'application/json');};
     document.getElementById('export-csv').onclick=function(){var rows=[['Date','Type','Produit','Quantité','Montant EUR','Vendeur']];etat.mouvements.forEach(function(m){rows.push([m.date,m.type,m.produitNom,m.quantite,m.montant,m.vendeur||'']);});var csv=rows.map(function(r){return r.map(function(v){v=String(v);if(/^[=+@\-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(';');}).join('\r\n');telecharger('buvette-'+aujourdhui()+'.csv','\uFEFF'+csv,'text/csv;charset=utf-8');};
-    document.getElementById('import-json').onchange=async function(e){try{var f=e.target.files[0];if(!f)return;if(f.size>10000000)throw Error('Fichier trop volumineux.');var d=verifierImport(JSON.parse(await f.text()));demanderConfirmation('Remplacer les données par cette sauvegarde ? Exporte d’abord les données actuelles.',function(){d.session=nouvelId();etat=d;sauver();rendre();});}catch(err){flash(err.message);}};
+    document.getElementById('import-json').onchange=async function(e){try{var f=e.target.files[0];if(!f)return;if(f.size>10000000)throw Error('Fichier trop volumineux.');var d=verifierImport(JSON.parse(await f.text()));demanderConfirmation('Remplacer les données par cette sauvegarde ? Exporte d’abord les données actuelles.',function(){etat=preparerRestauration(d);if(sauver()!==false)rendre();});}catch(err){flash(err.message);}};
   }
 };
 var rapportInitial=htmlRapportDetail;
