@@ -20,8 +20,8 @@ aujourdhui = function () {
 // ---------- Dépense libre : case CB (carte du club) ----------
 var sortiePrecedente = enregistrerSortie;
 enregistrerSortie = function (libelle, montant, date) {
-  var cb = document.getElementById('inp-cb');
-  if (!(cb && cb.checked)) return sortiePrecedente(libelle, montant, date);
+  var mode = document.getElementById('mode-sortie');
+  if (mode && mode.value === 'especes') return sortiePrecedente(libelle, montant, date);
   etat.mouvements.unshift({ id: nouvelId(), date: date || new Date().toISOString(), type: 'sortie', cb: true,
     produitId: null, produitNom: libelle, quantite: 1, montant: -montant });
   if (sauver() === false) return;
@@ -104,6 +104,13 @@ construireRapport = function () {
     totalDepots: dep.reduce(function (s, m) { return s + m.montant; }, 0),
     totalRetraits: ret.reduce(function (s, m) { return s + Math.abs(m.montant); }, 0),
     liste: dep.concat(ret) };
+  // Conserver chaque rupture, y compris si le produit a ensuite été réapprovisionné.
+  r.resume.ruptures = r.mouvements.filter(function(m) {
+    return (m.type === 'vente' || m.type === 'gratuit') && m.stockAvant > 0 && m.stockApres === 0;
+  }).map(function(m) {
+    return {produit:m.produitNom, variante:null, date:m.date, type:m.type};
+  });
+  r.resume.ruptures.sort(function(a,b){return a.date.localeCompare(b.date);});
   r.resume.solde = (r.resume.solde || 0) + ti - tp;
   return r;
 };
@@ -111,6 +118,15 @@ var rapportTournoiPrecedent = htmlRapportDetail;
 htmlRapportDetail = function (r) {
   var h = rapportTournoiPrecedent(r);
   var sections = '';
+  if (Array.isArray(r.resume.ruptures) && r.resume.ruptures.length) {
+    sections += '<div class="rp-sec"><h3>Ruptures de stock pendant la période</h3><table class="rp-t"><thead><tr><th>Produit</th><th>Dernier article</th><th>Date et heure</th></tr></thead><tbody>';
+    r.resume.ruptures.forEach(function(x){
+      var date = new Date(x.date);
+      sections += '<tr><td>' + esc(x.produit) + (x.variante ? ' — ' + esc(x.variante) : '') + '</td><td>' + (x.type === 'gratuit' ? 'Offert' : 'Vendu') + '</td><td>' + esc(date.toLocaleString('fr-FR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})) + '</td></tr>';
+    });
+    sections += '</tbody></table><p class="rp-note">Heure enregistrée sur le poste de vente. Les ruptures antérieures à cette fonctionnalité ou dues à un ajustement manuel ne sont pas forcément connues.</p></div>';
+  }
+
   var t = r.resume.tournoi;
   if (t && (t.nbInscriptions > 0 || t.nbPrix > 0)) {
     sections += '<div class="rp-sec insecable"><h3>🏆 Tournoi — inscriptions &amp; prix en argent</h3><table class="rp-t"><thead><tr><th>Détail</th><th>Type</th><th>Montant</th></tr></thead><tbody>';
@@ -174,17 +190,6 @@ rendre = function () {
   rendreTournoiPrecedent();
   if (!fb.local && (typeof peut !== 'function' || !peut('responsable'))) return;
   var main = document.getElementById('main'); if (!main) return;
-  // Case CB dans le cadre Dépense libre
-  var inpSortie = document.getElementById('inp-montant-sortie');
-  if (inpSortie && !document.getElementById('inp-cb')) {
-    var btnSortie = main.querySelector('[data-act="sortie"]');
-    if (btnSortie) {
-      var lab = document.createElement('label');
-      lab.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer';
-      lab.innerHTML = '<input type="checkbox" id="inp-cb" style="width:auto;margin:0">💳 Payé par CB (carte du club — caisse non déduite)';
-      btnSortie.before(lab);
-    }
-  }
   enrichirHistorique(main);
   var t = totauxPoles();
   if (onglet === 'bilan' && !document.getElementById('tournoi-bilan')) {

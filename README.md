@@ -16,12 +16,12 @@ Voir **[FIREBASE.md](FIREBASE.md)** pour les services, les règles `firestore.ru
 
 1. Dans **Bilan → Définir le fond initial**, saisir les espèces présentes au début de la journée. Le fond est distinct des recettes et ne constitue pas un bénéfice.
 2. Enregistrer une vente ou une commande, puis indiquer le montant remis. La monnaie à rendre se calcule automatiquement. Un montant insuffisant est refusé.
-3. Les consommations offertes diminuent le stock sans augmenter la caisse. Les achats et dépenses sont considérés comme payés avec les espèces de la caisse.
-4. Le montant attendu est : **fond initial + ventes − achats − dépenses**.
+3. Les consommations offertes diminuent le stock sans augmenter la caisse. Les achats et dépenses sont payés par défaut avec la carte du club ; choisir « Espèces de la caisse » lorsqu’ils sont réglés en espèces.
+4. Le montant attendu est : **fond initial + entrées en espèces − sorties en espèces**.
 5. À la clôture, compter réellement les espèces. Indiquer une observation en cas d’écart. Le rapport conserve le fond, le montant attendu, le montant compté, l’écart et l’observation.
 6. Après clôture, les stocks sont conservés et la nouvelle caisse commence à zéro. Définir le fond de la nouvelle journée, y compris si une partie des espèces est conservée.
 
-Le solde de la journée représente les recettes moins les dépenses enregistrées. Il ne représente pas une marge comptable complète (le coût du stock initial n’est pas calculé). Les paiements par carte, les apports et retraits de caisse en cours de journée et le comptage par coupures ne sont pas gérés.
+Le solde de la journée représente les recettes moins les dépenses enregistrées. Il ne représente pas une marge comptable complète (le coût du stock initial n’est pas calculé). Les dépôts, retraits, inscriptions et prix sont gérés dans Bilan. Le comptage par coupures n’est pas proposé.
 
 ## Stocks et variantes
 
@@ -77,6 +77,7 @@ Avec Node.js :
 node --check caisse.js
 node test-caisse.cjs
 node test-sync.cjs
+node test-paiements.cjs
 ```
 
 Les tests d’intégration Firebase se lancent avec Java 17+, `npm install`, puis `npm run test:firebase`. Ils utilisent uniquement l’émulateur local `demo-buvette`, jamais les données de production.
@@ -92,3 +93,14 @@ Ce répertoire est la copie de publication **2.0.0**, avec l’historique Git du
 Pour un envoi par l’interface GitHub, déposer les fichiers et le dossier `icone/` à la racine du dépôt, sans le dossier parent `buvette-club-v2.0.0`. Le dossier caché `.git/` est réservé à Git et ne doit pas être téléversé par l’interface web. Pour conserver le commit et le tag sur GitHub, utiliser un client Git ; aucun envoi distant n’a été effectué pendant la préparation.
 
 Avant exploitation : installer les règles fournies, publier tous les fichiers, activer explicitement la reprise selon [FIREBASE.md](FIREBASE.md), puis vérifier la connexion Google et deux comptes autorisés sur le domaine de production.
+
+## Modifications locales - 10 décembre 2026
+
+- Achats et dépenses payés par défaut par carte du club ; choix explicite des espèces.
+- Annulation des achats et dépenses CB sans modification des espèces, avec restitution du stock pour les achats.
+- Indication CB dans le détail des rapports et conservation du mode choisi lors des actualisations.
+- Tests des paiements, annulations, variantes et opérations synchronisées sur émulateur.
+
+- Rapport de clôture : tableau horodaté des ventes ou offres ayant épuisé un produit ou une variante pendant la période, même en cas de réapprovisionnement ultérieur. Les stocks non suivis sont exclus. Les anciennes ventes sans historique de stock ne permettent pas de reconstituer une rupture fiable ; un ajustement manuel peut également rendre l’information incertaine. L’heure est celle de l’appareil de vente.
+
+- Rapport comptable : total des ventes de produits moins achats de produits de la période, autres dépenses séparées ; inscriptions et prix du tournoi séparés ; ventes et offres détaillées article par article. Ce résultat simple ne représente pas une marge sur les articles vendus, car les stocks initiaux et finaux ne sont pas valorisés. Les anciens rapports sont calculés à partir de leurs mouvements archivés.

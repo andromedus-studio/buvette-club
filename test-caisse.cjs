@@ -11,7 +11,7 @@ function environment(shared=new Map()) {
 }
 if(require.main===module) {
 const {context:c,shared,localStorage}=environment();
-vm.runInContext('achatSel="soda|so2";var soda=etat.produits.find(p=>p.id==="soda");enregistrerAchat(soda,5,4);',c);
+vm.runInContext('achatSel="soda|so2";var soda=etat.produits.find(p=>p.id==="soda");enregistrerAchat(soda,5,4,undefined,false);',c);
 assert.equal(vm.runInContext('soda.variantes[1].stock',c),15);assert.equal(c.etat.caisse,-4);assert.equal(c.etat.mouvements[0].varianteId,'so2');
 vm.runInContext('commande=[{produitId:"soda",varianteId:"so2",qte:99}];enregistrerCommande(true);',c);assert.equal(c.etat.caisse,-4);
 assert.throws(()=>vm.runInContext('verifierImport({})',c));

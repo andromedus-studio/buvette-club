@@ -1,0 +1,11 @@
+const {environment}=require('./test-caisse.cjs'),vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const {context:c}=environment();vm.runInContext(fs.readFileSync('tournoi.js','utf8'),c);vm.runInContext('rendre=function(){};flashInitial=function(m){lastMessage=m;};fb.local=true;fb.role="admin";',c);
+function run(x){return vm.runInContext(x,c)}
+run('etat.caisse=100;achatSel="soda|so2";var soda=etat.produits.find(p=>p.id==="soda");enregistrerAchat(soda,5,4);');
+assert.equal(c.etat.caisse,100);assert.equal(c.etat.mouvements[0].cb,true);assert.equal(c.etat.produits.find(p=>p.id==='soda').variantes[1].stock,15);
+run('annulerMouvement(etat.mouvements[0].id)');assert.equal(c.etat.caisse,100);assert.equal(c.etat.produits.find(p=>p.id==='soda').variantes[1].stock,10);
+run('achatSel="soda|so2";enregistrerAchat(soda,5,4,undefined,false)');assert.equal(c.etat.caisse,96);run('annulerMouvement(etat.mouvements[0].id)');assert.equal(c.etat.caisse,100);
+run('enregistrerSortie("Test CB",7)');assert.equal(c.etat.caisse,100);assert.equal(c.etat.mouvements[0].cb,true);run('annulerMouvement(etat.mouvements[0].id)');assert.equal(c.etat.caisse,100);
+run('document.getElementById("mode-sortie").value="especes";enregistrerSortie("Test espèces",7)');assert.equal(c.etat.caisse,93);run('annulerMouvement(etat.mouvements[0].id)');assert.equal(c.etat.caisse,100);
+run('enregistrerMouvementCaisse("inscription","Joueur",12);enregistrerMouvementCaisse("prix","Prix",4)');assert.equal(c.etat.caisse,108);run('annulerMouvement(etat.mouvements[0].id)');assert.equal(c.etat.caisse,112);
+console.log('OK achats et dépenses CB/espèces, annulations, stocks variantes et mouvements tournoi.');

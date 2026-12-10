@@ -621,7 +621,7 @@
           produitId: p.id, varianteId: variante ? variante.id : null,
           produitNom: nomAff, quantite: 1, montant: payant ? prix : 0
         });
-        if (suitStock(p)) stockRef.stock = Math.max(0, stockRef.stock - 1);
+        if (suitStock(p)) { var m = etat.mouvements[0]; m.stockAvant = stockRef.stock; stockRef.stock = Math.max(0, stockRef.stock - 1); m.stockApres = stockRef.stock; }
         if (payant) etat.caisse += prix;
         if (sauver() === false) return;
         flash(p.icone + " " + nomAff + (payant ? " enregistré — " + euro(prix) : " offert (gratuit)"));
@@ -629,19 +629,20 @@
         rendre();
       }
 
-      function enregistrerAchat(p, qte, montant, date) {
+      function enregistrerAchat(p, qte, montant, date, payeCb) {
         var variante = (p.variantes || []).find(function(v) { return v.id === achatSel.split("|")[1]; });
         if (p.variantes.length && !variante) { flash("Choisis une variante"); return; }
         etat.mouvements.unshift({
           id: nouvelId(), date: date || new Date().toISOString(),
-          type: "achat", produitId: p.id, produitNom: p.nom,
+          type: "achat", cb: payeCb !== false, produitId: p.id, produitNom: p.nom,
           quantite: qte, montant: -montant
         });
         var mouvement = etat.mouvements[0]; mouvement.varianteId = variante ? variante.id : null;
         mouvement.produitNom = p.nom + (variante ? " (" + variante.nom + ")" : "");
         if (suitStock(p)) (variante || p).stock += qte;
-        etat.caisse -= montant;
+        if (payeCb === false) etat.caisse = (Math.round(etat.caisse * 100) - Math.round(montant * 100)) / 100;
         achatSel = "";
+        var modeAchat = document.getElementById("mode-achat"); if (modeAchat) modeAchat.value = "cb";
         if (sauver() === false) return;
         flash("📦 " + qte + " × " + p.nom + " ajoutés au stock (−" + euro(montant) + ")");
         rendre();
@@ -654,6 +655,7 @@
           quantite: 1, montant: -montant
         });
         etat.caisse -= montant;
+        var modeSortie = document.getElementById("mode-sortie"); if (modeSortie) modeSortie.value = "cb";
         if (sauver() === false) return;
         flash("Sortie enregistrée : " + libelle + " (−" + euro(montant) + ")");
         rendre();
@@ -682,7 +684,7 @@
             produitId: p.id, varianteId: l.varianteId || null,
             produitNom: nomAff, quantite: l.qte, montant: payant ? prixUnit * l.qte : 0
           });
-          if (suitStock(p)) stockRef.stock = Math.max(0, stockRef.stock - l.qte);
+          if (suitStock(p)) { var m = etat.mouvements[0]; m.stockAvant = stockRef.stock; stockRef.stock = Math.max(0, stockRef.stock - l.qte); m.stockApres = stockRef.stock; }
           if (payant) { total += prixUnit * l.qte; etat.caisse += prixUnit * l.qte; }
           nbArticles += l.qte;
         });
@@ -706,9 +708,9 @@
           if (m.montant > 0) etat.caisse -= m.montant;
         } else if (m.type === "achat") {
           if (stockRef && suitStock(p)) stockRef.stock = Math.max(0, stockRef.stock - m.quantite);
-          etat.caisse += Math.abs(m.montant);
+          if (!m.cb) etat.caisse += Math.abs(m.montant);
         } else if (m.type === "sortie") {
-          etat.caisse += Math.abs(m.montant);
+          if (!m.cb) etat.caisse += Math.abs(m.montant);
         }
         etat.mouvements = etat.mouvements.filter(function (x) { return x.id !== id; });
         if (sauver() === false) return;
@@ -929,7 +931,7 @@
           var tp = TYPE_MVT[m.type] || [m.type, ""];
           h += '<tr><td class="nw">' + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + '</td>' +
             '<td><span class="rp-type ' + tp[1] + '">' + tp[0] + '</span></td>' +
-            '<td>' + esc(m.produitNom) + '</td><td class="nw">' + (m.quantite > 1 ? "×" + m.quantite : "") + '</td>' +
+            '<td>' + esc(m.produitNom) + (m.cb ? ' (CB)' : '') + '</td><td class="nw">' + (m.quantite > 1 ? "×" + m.quantite : "") + '</td>' +
             '<td class="nw ' + (m.montant > 0 ? "pos" : m.montant < 0 ? "neg" : "nul") + '">' + signe(m.montant) + '</td></tr>';
         });
         h += '</tbody></table></div>';
@@ -1441,12 +1443,14 @@
               '<label>Somme payée (€)<input type="number" id="inp-montant" min="0" step="0.01" value="0"></label></div>' +
               '<label style="margin-top:10px">Date de l\'achat<input type="date" id="inp-date-achat" value="' + aujourdhui() + '" max="' + aujourdhui() + '"></label>';
           }
+          html += '<label style="margin-top:10px">Paiement<select id="mode-achat"><option value="cb">Carte bancaire du club</option><option value="especes">Espèces de la caisse</option></select></label>';
           html += '<button class="btn btn-noir" style="margin-top:12px" data-act="achat"' + (!achatSel ? " disabled" : "") + '>Ajouter au stock</button></div>';
 
-          html += '<h2>Dépense libre (sortie de caisse)</h2><div class="panel">';
+          html += '<h2>Dépense libre</h2><div class="panel">';
           html += '<label>Libellé (ex : course, remboursement…)<input type="text" id="inp-libelle" placeholder="Ex : courses supermarché"></label>' +
             '<label style="margin-top:10px">Montant (€)<input type="number" id="inp-montant-sortie" min="0" step="0.01" value="0"></label>' +
             '<label style="margin-top:10px">Date<input type="date" id="inp-date-sortie" value="' + aujourdhui() + '" max="' + aujourdhui() + '"></label>' +
+            '<label style="margin-top:10px">Paiement<select id="mode-sortie"><option value="cb">Carte bancaire du club</option><option value="especes">Espèces de la caisse</option></select></label>' +
             '<button class="btn btn-rouge" style="margin-top:12px" data-act="sortie">Enregistrer la sortie</button></div>';
         }
 
@@ -1669,7 +1673,7 @@
           var q = parseInt(document.getElementById("inp-qte").value) || 1;
           var m = parseFloat(document.getElementById("inp-montant").value) || 0;
           var dA = document.getElementById("inp-date-achat");
-          if (pr) enregistrerAchat(pr, Math.max(1, q), Math.max(0, m), dateDepuisChamp(dA ? dA.value : ""));
+          if (pr) enregistrerAchat(pr, Math.max(1, q), Math.max(0, m), dateDepuisChamp(dA ? dA.value : ""), document.getElementById("mode-achat").value === "cb");
         }
         if (act === "sortie") {
           var lib = (document.getElementById("inp-libelle").value || "").trim();
@@ -1742,6 +1746,7 @@
     <script src="sync-core.js"></script>
     <script src="sync-caisse.js"></script>
     <script src="tournoi.js"></script>
+    <script src="rapport-comptable.js"></script>
     <script>rendre(); majBoutonCompte(); initFirebase();</script>
   </body>
 </html>

@@ -195,10 +195,12 @@ function peutCloturer() {
 }
 rendre=function() {
   // Conserver les saisies en cours lors d'une actualisation distante.
+  var modes={}; ['mode-achat','mode-sortie'].forEach(function(id){var el=document.getElementById(id);if(el)modes[id]=el.value;});
   var drafts=[],active=document.activeElement,focusId=active && active.id,activeField=null;
   if(active && !focusId && active.dataset){['prix','stock','vnom','vprix','vstock'].some(function(k){if(active.dataset[k]){activeField={key:k,id:active.dataset[k],value:active.value};return true;}return false;});}
   document.querySelectorAll('#main input[id], #main textarea[id]').forEach(function(input){if(input.type!=='file')drafts.push([input.id,input.value]);});
   renduCaisse();
+  Object.keys(modes).forEach(function(id){var el=document.getElementById(id);if(el)el.value=modes[id];});
   drafts.forEach(function(d){var input=document.getElementById(d[0]);if(input)input.value=d[1];});
   if(activeField){document.querySelectorAll('#main input').forEach(function(input){if(input.dataset[activeField.key]===activeField.id){input.value=activeField.value;input.focus({preventScroll:true});}});}
   if(focusId){var focus=document.getElementById(focusId);if(focus)focus.focus({preventScroll:true});}

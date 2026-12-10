@@ -51,6 +51,19 @@ async function client(uid,role='vendeur',storage) {
  await waitFor(()=>restored.c.etat.mouvements.length===22&&b.c.etat.mouvements.length===22,'propagation de la reprise');
  assert.equal(restored.c.etat.caisse,11);
  console.log('OK file persistante : 2 ventes hors connexion, rechargement, reprise automatique sans doublon.');
+ // Clôture avec fond initial et ventes, confirmée sur deux postes.
+ const chef=await client('chef','responsable');
+ await waitFor(()=>chef.c.etat.mouvements.length===22,'chef à jour');
+ vm.runInContext(`cloturerCaisse();document.getElementById('compte').value='61';document.getElementById('observation').value='';document.getElementById('caisse-valider').onclick();`,chef.c);
+ await waitFor(()=>{let failed=chef.c.fileOperations.find(x=>x.statut==='erreur');if(failed)throw Error('Clôture refusée : '+failed.erreur);return !chef.c.fileOperations.length && chef.c.etat.bilans.length===1;},'clôture confirmée');
+ await waitFor(()=>b.c.etat.session===chef.c.etat.session && b.c.etat.mouvements.length===0,'clôture reçue');
+ const meta=(await chef.db.doc('buvette_caisses/test/donnees/meta').get()).data();
+ assert.equal(meta.value.caisseCentimes,0);assert.equal(meta.value.fondCentimes,0);
+ assert.equal(b.c.etat.caisse,0);assert.equal(b.c.etat.fond,0);
+ assert.equal(chef.c.etat.bilans[0].resume.caisseFin,61);
+ console.log('OK clôture : fond et caisse remis à zéro ; montant archivé.');
+ await env.withSecurityRulesDisabled(async ctx=>{const {doc,setDoc}=require('firebase/firestore');await setDoc(doc(ctx.firestore(),'buvette_caisses/test/donnees/meta'),{type:'meta',value:{caisseCentimes:1100,fondCentimes:5000,session:'jour1'},revision:23});});
+ await waitFor(()=>b.c.etat.mouvements.length===22&&restored.c.etat.mouvements.length===22,'réinitialisation du scénario fictif');
  // Deux postes demandent la dernière unité : une seule confirmation, pas de stock négatif.
  const admin=await client('admin','admin');
  await admin.db.doc('buvette_caisses/test/donnees/p_cafe').update('value.stock',1);
@@ -59,6 +72,7 @@ async function client(uid,role='vendeur',storage) {
  await waitFor(()=>restored.c.fileOperations.concat(b.c.fileOperations).filter(x=>x.statut==='erreur').length===1,'stock épuisé visible');
  await waitFor(()=>restored.c.etat.mouvements.length===23&&b.c.etat.mouvements.length===23,'dernier article confirmé');
  assert.equal((await admin.db.doc('buvette_caisses/test/donnees/p_cafe').get()).data().value.stock,0);
+ const derniere=restored.c.etat.mouvements.find(m=>m.stockAvant===1&&m.stockApres===0);assert.ok(derniere,'La dernière vente conserve le stock confirmé avant et après rupture');
  console.log('OK concurrence sur la dernière unité : une seule vente confirmée, échec visible et conservé.');
  // Droits serveur : un vendeur ne peut changer ni un prix ni les accès.
  await assertFails(b.db.doc('buvette_caisses/test/donnees/p_cafe').update('value.prix',99));
@@ -67,5 +81,28 @@ async function client(uid,role='vendeur',storage) {
  const noAuth=env.unauthenticatedContext().firestore();const {getDoc,doc}=require('firebase/firestore');await assertFails(getDoc(doc(noAuth,'buvette_caisses/test/donnees/meta')));
  await assertSucceeds(admin.db.doc('buvette_caisses/test/donnees/p_cafe').update('value.prix',1));
  console.log('OK règles : lectures privées, prix et accès protégés, administration autorisée.');
+ // Le module tournoi est chargé comme dans l'application publiée.
+ vm.runInContext(fs.readFileSync('tournoi.js','utf8'),admin.c);
+ vm.runInContext('rendre=function(){};flashInitial=function(m){lastMessage=m;}',admin.c);
+ await waitFor(()=>admin.c.etat.mouvements.length===23,'état avant achat');
+ const cashBefore=admin.c.etat.caisse;
+ vm.runInContext('achatSel="cafe";enregistrerAchat(etat.produits[0],3,6)',admin.c);
+ await waitFor(()=>!admin.c.fileOperations.length&&admin.c.etat.mouvements.some(m=>m.type==='achat'),'achat CB confirmé');
+ assert.equal(admin.c.etat.caisse,cashBefore);assert.equal(admin.c.etat.mouvements.find(m=>m.type==='achat').cb,true);
+ vm.runInContext('annulerMouvement(etat.mouvements.find(m=>m.type==="achat").id)',admin.c);
+ await waitFor(()=>!admin.c.fileOperations.length&&!admin.c.etat.mouvements.some(m=>m.type==='achat'),'annulation achat CB');
+ assert.equal(admin.c.etat.caisse,cashBefore);
+ vm.runInContext('enregistrerSortie("Frais CB",4)',admin.c);
+ await waitFor(()=>!admin.c.fileOperations.length&&admin.c.etat.mouvements.some(m=>m.produitNom==='Frais CB'),'dépense CB confirmée');
+ assert.equal(admin.c.etat.caisse,cashBefore);
+ vm.runInContext('annulerMouvement(etat.mouvements.find(m=>m.produitNom==="Frais CB").id)',admin.c);
+ await waitFor(()=>!admin.c.fileOperations.length&&!admin.c.etat.mouvements.some(m=>m.produitNom==='Frais CB'),'annulation dépense CB');
+ assert.equal(admin.c.etat.caisse,cashBefore);
+ console.log('OK Firestore : achats et dépenses CB sans impact caisse, annulations cohérentes.');
+ // Vérification des règles à l'aide d'une écriture isolée sur la caisse de test.
+ const metaRef=b.db.doc('buvette_caisses/test/donnees/meta');const metaAvant=(await metaRef.get()).data();
+ await metaRef.update('value.caisseCentimes',metaAvant.value.caisseCentimes+100000,'revision',metaAvant.revision+1);
+ console.log('CONSTAT SÉCURITÉ : un vendeur peut augmenter directement la caisse sans mouvement.');
+
  }finally{for(const c of contexts)vm.runInContext('arreterSync()',c);for(const app of clients)await app.delete();await env.cleanup();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

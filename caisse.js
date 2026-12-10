@@ -60,7 +60,7 @@ function verifierImport(d) {
 rendre=function(){normaliserCaisse(etat);rendreInitial();
   if(onglet==='bilan'){
     var section=document.createElement('section');section.className='panel';
-    section.innerHTML='<h2>Contrôle de caisse</h2><p>Fond initial : <b>'+euro(etat.fond)+'</b> · Espèces attendues : <b>'+euro((centimes(etat.fond)+centimes(etat.caisse))/100)+'</b></p><p>Les ventes sont enregistrées en espèces. Les achats et dépenses sont déduits de la caisse.</p><button class="btn btn-gris" id="fond-caisse">Définir le fond initial</button>';
+    section.innerHTML='<h2>Contrôle de caisse</h2><p>Fond initial : <b>'+euro(etat.fond)+'</b> · Espèces attendues : <b>'+euro((centimes(etat.fond)+centimes(etat.caisse))/100)+'</b></p><p>Les ventes sont enregistrées en espèces. Les achats et dépenses payés par carte ne diminuent pas les espèces.</p><button class="btn btn-gris" id="fond-caisse">Définir le fond initial</button>';
     document.getElementById('main').prepend(section);
     document.getElementById('fond-caisse').onclick=function(){dialogCaisse('Fond de caisse initial','<label>Fond initial (€)<input id="fond" type="number" step="0.01" min="0" value="'+etat.fond+'"></label>',function(el){etat.fond=argent('fond');el.remove();sauver();rendre();});};
   }

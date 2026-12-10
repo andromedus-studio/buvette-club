@@ -104,6 +104,15 @@
     if(op.exclusive && docs.meta.revision!==op.baseRevision)throw business('Une vente a modifié la caisse. Recompter et refaire la clôture.','cloture');
     var next=clone(docs);
     op.changes.forEach(function(c){var d=apply(next[c.id],c,project);if(d)next[c.id]=d;else delete next[c.id];});
+    // Le stock avant et après est calculé dans la transaction sur l'état réellement lu.
+    op.changes.forEach(function(c) {
+      var m = next[c.id] && c.create && c.create.type === 'mouvement' && next[c.id].value;
+      if (!m || (m.type !== 'vente' && m.type !== 'gratuit')) return;
+      var stockId = m.varianteId ? key('v_',m.produitId)+'~'+key('',m.varianteId) : key('p_',m.produitId);
+      var stockChange = op.changes.find(function(x){return x.id===stockId && x.patches && x.patches.some(function(p){return p.path.join('.')==='value.stock';});});
+      if (!stockChange || !docs[stockId] || !next[stockId]) { delete m.stockAvant; delete m.stockApres; return; }
+      m.stockAvant = docs[stockId].value.stock; m.stockApres = next[stockId].value.stock;
+    });
     next.meta.revision=docs.meta.revision+1;
     next[key('o_',op.id)]={type:'operation',uid:op.uid,date:op.date,session:op.session};
     return next;
