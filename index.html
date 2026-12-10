@@ -1653,7 +1653,7 @@
         }
         var act = el.dataset.act;
         if (act === "acces-ajouter") { ajouterAcces(); return; }
-        if (act === "cmd-paye" && commande.length) encaisser(commande.reduce(function(t,l){return t + prixLigne(l)*l.qte;},0), function(){enregistrerCommande(true);});
+        if (act === "cmd-paye" && commande.length) enregistrerCommande(true);
         if (act === "cmd-gratuit" && commande.length) enregistrerCommande(false);
         if (act === "cmd-vider") { commande = []; rendre(); }
         if (act === "retour-rapports") { rapportVu = null; rendre(); }

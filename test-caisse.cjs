@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 function environment(shared=new Map()) {
- const elements=new Map();const el=()=>({style:{},classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(){},appendChild(){},prepend(){},remove(){},click(){},focus(){},querySelectorAll(){return []},value:'',innerHTML:'',textContent:'',src:''});
+ const elements=new Map();const el=()=>({style:{},listeners:{},classList:{add(){},remove(){},toggle(){}},addEventListener(type,fn){this.listeners[type]=fn},setAttribute(){},appendChild(){},prepend(){},remove(){},click(){},focus(){},querySelectorAll(){return []},value:'',innerHTML:'',textContent:'',src:''});
  const document={getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id)},querySelector(s){return s==='.marque .logo'?null:el()},querySelectorAll(){return []},createElement:el,body:el()};
  const localStorage={get length(){return shared.size},key(i){return [...shared.keys()][i]},getItem(k){return shared.get(k)||null},setItem(k,v){if(this.fail)throw Error('quota');shared.set(k,v)},removeItem(k){shared.delete(k)}};
  const context=vm.createContext({document,console,localStorage,setTimeout(){},clearTimeout(){},navigator:{onLine:false},window:{scrollTo(){},addEventListener(){}},URL,Blob,Set,Date,JSON,Math,Number,Error});
@@ -10,6 +10,13 @@ function environment(shared=new Map()) {
  return {context,shared,localStorage};
 }
 if(require.main===module) {
+const direct=environment().context;
+vm.runInContext('rendre=function(){};var p=etat.produits.find(x=>x.id==="cafe");var stockInitial=p.stock;selection=p;modalVariante=null;encaisser=function(){throw Error("Un dialogue de monnaie a été ouvert")};document.getElementById("m-payant").listeners.click();',direct);
+assert.equal(direct.etat.mouvements[0].type,'vente');assert.equal(direct.etat.caisse,direct.p.prix);assert.equal(direct.p.stock,direct.stockInitial-1);
+vm.runInContext('selection=p;document.getElementById("m-gratuit").listeners.click()',direct);
+assert.equal(direct.etat.mouvements[0].type,'gratuit');assert.equal(direct.etat.caisse,direct.p.prix);assert.equal(direct.p.stock,direct.stockInitial-2);
+vm.runInContext('commande=[{produitId:"cafe",varianteId:null,qte:2}];document.getElementById("main").listeners.click({target:{closest(){return {dataset:{act:"cmd-paye"}}}}});',direct);
+assert.equal(direct.commande.length,0);assert.equal(direct.etat.mouvements[0].quantite,2);assert.equal(direct.etat.mouvements[0].type,'vente');assert.equal(direct.etat.caisse,direct.p.prix*3);assert.equal(direct.p.stock,direct.stockInitial-4);
 const {context:c,shared,localStorage}=environment();
 vm.runInContext('achatSel="soda|so2";var soda=etat.produits.find(p=>p.id==="soda");enregistrerAchat(soda,5,4,undefined,false);',c);
 assert.equal(vm.runInContext('soda.variantes[1].stock',c),15);assert.equal(c.etat.caisse,-4);assert.equal(c.etat.mouvements[0].varianteId,'so2');
@@ -21,7 +28,7 @@ assert.match(c.document.getElementById('erreur-caisse').textContent,/Explique/);
 vm.runInContext('document.getElementById("observation").value="Écart constaté";document.getElementById("caisse-valider").onclick();',c);
 const r=c.etat.bilans.at(-1);assert.equal(r.controleCaisse.ecart,-0.5);assert.equal(r.resume.caisseFin,50.5);assert.equal(c.etat.fond,0);
 // Deux ventes hors connexion sont conservées avant tout retour à l'interface.
-vm.runInContext('fb.local=false;fb.user={uid:"alice",email:"alice@example.org"};uidSync="alice";caissePartagee="essai";syncPrete=true;donneesConfirmees=SYNC.encode(etat);baseSynchro=copie(etat);var cafe=etat.produits.find(p=>p.id==="cafe");enregistrerVente(cafe,true);enregistrerVente(cafe,true);',c);
+vm.runInContext('fb.local=false;fb.user={uid:"alice",email:"alice@example.org"};uidSync="alice";caissePartagee="essai";syncPrete=true;donneesConfirmees=SYNC.encode(etat);baseSynchro=copie(etat);var cafe=etat.produits.find(p=>p.id==="cafe");selection=cafe;document.getElementById("m-payant").listeners.click();selection=etat.produits.find(p=>p.id==="cafe");document.getElementById("m-payant").listeners.click();',c);
 assert.equal(c.fileOperations.length,2);assert.equal(c.etat.caisse,1);assert.ok(c.fileOperations[1].op.sequence>c.fileOperations[0].op.sequence);
 assert.ok(c.fileOperations.every(i=>i.statut==='attente'));assert.match(c.document.getElementById('statut-sync').textContent,/2 en attente/);
 const confirmed=JSON.stringify(c.donneesConfirmees);
