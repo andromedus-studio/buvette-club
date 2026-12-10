@@ -8,19 +8,19 @@ function analyserBuvette(r) {
   var recettes=ventes.reduce((n,m)=>n+m.montant,0);
   var coutAchats=achats.reduce((n,m)=>n+Math.abs(m.montant),0);
   var autresDepenses=depenses.reduce((n,m)=>n+Math.abs(m.montant),0);
-  return {recettes:recettes,achats:coutAchats,resultat:recettes-coutAchats,autresDepenses:autresDepenses};
+  return {recettes:recettes,achats:coutAchats,resultat:recettes-coutAchats-autresDepenses,autresDepenses:autresDepenses};
 }
 var rapportComptableConstruction=construireRapport;
 construireRapport=function(){var r=rapportComptableConstruction();r.resume.buvette=analyserBuvette(r);return r;};
 var rapportComptableAffichage=htmlRapportDetail;
 htmlRapportDetail=function(r){
-  var h=rapportComptableAffichage(r),a=r.resume.buvette||analyserBuvette(r);
-  var sec='<div class="rp-sec"><h3>Buvette : ventes et achats de la journée</h3><table class="rp-t"><tbody>'+
+  var h=rapportComptableAffichage(r),a=analyserBuvette(r);
+  var sec='<div class="rp-sec"><h3>Buvette : ventes et dépenses de la journée</h3><table class="rp-t"><tbody>'+
     '<tr><td>Recettes des ventes de produits</td><td>'+euro(a.recettes)+'</td></tr>'+
-    '<tr><td>Achats de produits enregistrés</td><td>−'+euro(a.achats)+'</td></tr>'+
-    '<tr class="rp-total"><td><b>Ventes moins achats</b></td><td><b>'+euro(a.resultat)+'</b></td></tr>'+
-    '<tr><td>Autres dépenses enregistrées (hors calcul ci-dessus)</td><td>−'+euro(a.autresDepenses)+'</td></tr></tbody></table>'+
-    '<p class="rp-note">Ce calcul compare les ventes et les achats enregistrés pendant la période. Il inclut tous les produits achetés, même ceux non vendus, et ne tient pas compte du coût du stock présent avant la période.</p></div>';
+    '<tr><td>Dépenses enregistrées</td><td>−'+euro(a.autresDepenses)+'</td></tr>'+
+    '<tr><td>Achats avec montant enregistrés auparavant</td><td>−'+euro(a.achats)+'</td></tr>'+
+    '<tr class="rp-total"><td><b>Ventes moins dépenses totales</b></td><td><b>'+euro(a.resultat)+'</b></td></tr></tbody></table>'+
+    '<p class="rp-note">Le réapprovisionnement met à jour le stock. Les montants payés sont à saisir dans « Dépense libre ». Ce résultat ne valorise pas les stocks initial et final.</p></div>';
   var items=(r.mouvements||[]).filter(m=>m.type==='vente'||m.type==='gratuit').slice().sort((x,y)=>x.date.localeCompare(y.date)||String(x.id).localeCompare(String(y.id)));
   sec+='<div class="rp-sec"><h3>Liste des ventes et offres, article par article</h3>';
   if(!items.length)sec+='<p>Aucune vente ni offre.</p>';

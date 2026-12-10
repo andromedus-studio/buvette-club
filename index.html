@@ -639,7 +639,7 @@
         etat.mouvements.unshift({
           id: nouvelId(), date: date || new Date().toISOString(),
           type: "achat", cb: payeCb !== false, produitId: p.id, produitNom: p.nom,
-          quantite: qte, montant: -montant
+          quantite: qte, montant: montant ? -montant : 0
         });
         var mouvement = etat.mouvements[0]; mouvement.varianteId = variante ? variante.id : null;
         mouvement.produitNom = p.nom + (variante ? " (" + variante.nom + ")" : "");
@@ -648,7 +648,7 @@
         achatSel = "";
         var modeAchat = document.getElementById("mode-achat"); if (modeAchat) modeAchat.value = "cb";
         if (sauver() === false) return;
-        flash("📦 " + qte + " × " + p.nom + " ajoutés au stock (−" + euro(montant) + ")");
+        flash("📦 " + qte + " × " + p.nom + " ajoutés au stock" + (montant ? " (−" + euro(montant) + ")" : ""));
         rendre();
       }
 
@@ -1443,12 +1443,10 @@
           });
           html += '</select></label>';
           if (achatSel) {
-            html += '<div class="deux" style="margin-top:10px">' +
-              '<label>Quantité achetée<input type="number" id="inp-qte" min="1" value="1"></label>' +
-              '<label>Somme payée (€)<input type="number" id="inp-montant" min="0" step="0.01" value="0"></label></div>' +
+            html += '<label style="margin-top:10px">Quantité achetée<input type="number" id="inp-qte" min="1" value="1"></label>' +
               '<label style="margin-top:10px">Date de l\'achat<input type="date" id="inp-date-achat" value="' + aujourdhui() + '" max="' + aujourdhui() + '"></label>';
           }
-          html += '<label style="margin-top:10px">Paiement<select id="mode-achat"><option value="cb">Carte bancaire du club</option><option value="especes">Espèces de la caisse</option></select></label>';
+          html += '<p>Pour enregistrer un montant payé, utilisez « Dépense libre » ci-dessous.</p>';
           html += '<button class="btn btn-noir" style="margin-top:12px" data-act="achat"' + (!achatSel ? " disabled" : "") + '>Ajouter au stock</button></div>';
 
           html += '<h2>Dépense libre</h2><div class="panel">';
@@ -1683,9 +1681,8 @@
         if (act === "achat") {
           var pr = etat.produits.find(function (x) { return x.id === achatSel.split("|")[0]; });
           var q = parseInt(document.getElementById("inp-qte").value) || 1;
-          var m = parseFloat(document.getElementById("inp-montant").value) || 0;
           var dA = document.getElementById("inp-date-achat");
-          if (pr) enregistrerAchat(pr, Math.max(1, q), Math.max(0, m), dateDepuisChamp(dA ? dA.value : ""), document.getElementById("mode-achat").value === "cb");
+          if (pr) enregistrerAchat(pr, Math.max(1, q), 0, dateDepuisChamp(dA ? dA.value : ""), true);
         }
         if (act === "sortie") {
           var lib = (document.getElementById("inp-libelle").value || "").trim();
