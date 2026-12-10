@@ -15,7 +15,7 @@ Voir **[FIREBASE.md](FIREBASE.md)** pour les services, les règles `firestore.ru
 ## Tenir la caisse
 
 1. Dans **Bilan → Définir le fond initial**, saisir les espèces présentes au début de la journée. Le fond est distinct des recettes et ne constitue pas un bénéfice.
-2. Enregistrer une vente ou une commande, puis indiquer le montant remis. La monnaie à rendre se calcule automatiquement. Un montant insuffisant est refusé.
+2. Pour une vente directe, sélectionner le produit puis « Payant » : elle est enregistrée immédiatement. Pour une commande, indiquer le montant remis ; la monnaie à rendre se calcule automatiquement et un montant insuffisant est refusé.
 3. Les consommations offertes diminuent le stock sans augmenter la caisse. Les achats et dépenses sont payés par défaut avec la carte du club ; choisir « Espèces de la caisse » lorsqu’ils sont réglés en espèces.
 4. Le montant attendu est : **fond initial + entrées en espèces − sorties en espèces**.
 5. À la clôture, compter réellement les espèces. Indiquer une observation en cas d’écart. Le rapport conserve le fond, le montant attendu, le montant compté, l’écart et l’observation.
@@ -56,7 +56,7 @@ Les exports contiennent les adresses des vendeurs lorsqu’elles sont enregistr�
 ## Dernières modifications — 6 décembre 2026
 
 - Ajout du fond initial et du montant d’espèces attendu.
-- Encaissement avec montant remis et calcul de monnaie.
+- Vente directe enregistrée dès le choix « Payant » ; encaissement des commandes avec montant remis et calcul de monnaie.
 - Clôture avec comptage réel, justification des écarts et archivage du contrôle dans le rapport imprimable.
 - Ventes simultanées par transactions Firestore ciblées ; relance automatique des conflits techniques sans refus général de la vente.
 - File d’attente persistante sans blocage de l’écran, reprise à la reconnexion/rechargement, isolation par compte et protection contre les doublons.
@@ -104,3 +104,4 @@ Avant exploitation : installer les règles fournies, publier tous les fichiers, 
 - Rapport de clôture : tableau horodaté des ventes ou offres ayant épuisé un produit ou une variante pendant la période, même en cas de réapprovisionnement ultérieur. Les stocks non suivis sont exclus. Les anciennes ventes sans historique de stock ne permettent pas de reconstituer une rupture fiable ; un ajustement manuel peut également rendre l’information incertaine. L’heure est celle de l’appareil de vente.
 
 - Rapport comptable : total des ventes de produits moins achats de produits de la période, autres dépenses séparées ; inscriptions et prix du tournoi séparés ; ventes et offres détaillées article par article. Ce résultat simple ne représente pas une marge sur les articles vendus, car les stocks initiaux et finaux ne sont pas valorisés. Les anciens rapports sont calculés à partir de leurs mouvements archivés.
+- Vente directe : le bouton « Payant » enregistre immédiatement le produit, sans écran de monnaie à rendre. Le parcours des commandes reste inchangé.

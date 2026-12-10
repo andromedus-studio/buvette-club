@@ -1295,7 +1295,7 @@
         if (b) choisirVariante(b.dataset.variante);
       });
       document.getElementById("m-payant").addEventListener("click", function () {
-        if (selection) { var p = selection, v = modalVariante; fermerModal(); encaisser(v ? v.prix : p.prix, function() { enregistrerVente(p, true, v); }); }
+        if (selection) { var p = selection, v = modalVariante; fermerModal(); enregistrerVente(p, true, v); }
       });
       document.getElementById("m-gratuit").addEventListener("click", function () {
         if (selection) { var p = selection, v = modalVariante; fermerModal(); enregistrerVente(p, false, v); }
