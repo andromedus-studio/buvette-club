@@ -105,3 +105,4 @@ Avant exploitation : installer les règles fournies, publier tous les fichiers, 
 
 - Rapport comptable : total des ventes de produits moins achats de produits de la période, autres dépenses séparées ; inscriptions et prix du tournoi séparés ; ventes et offres détaillées article par article. Ce résultat simple ne représente pas une marge sur les articles vendus, car les stocks initiaux et finaux ne sont pas valorisés. Les anciens rapports sont calculés à partir de leurs mouvements archivés.
 - Vente directe et commande : les boutons « Payant » et « Payé » enregistrent immédiatement les articles, sans écran de monnaie à rendre.
+- Menu « En cours » : aperçu provisoire du rapport de la journée ouvert aux responsables et administrateurs, actualisé avec les mouvements, imprimable sans clôturer ni archiver la journée. Les opérations locales en attente de confirmation y figurent.
