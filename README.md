@@ -1,6 +1,6 @@
 # Buvette Club — Fianchetto du Roi
 
-**Version 2.0.0 — 6 décembre 2026** · Voir [CHANGELOG.md](CHANGELOG.md).
+**Version 2.2.0 — 11 décembre 2026** · Voir [CHANGELOG.md](CHANGELOG.md).
 
 Application web pour les ventes en espèces de la buvette du club : catalogue, variantes, stocks, achats, dépenses, bilan et rapports imprimables.
 
@@ -90,9 +90,9 @@ Le test Firebase utilise le véritable SDK avec l’émulateur et les règles fo
 
 ## Publication de cette version
 
-Ce répertoire est la copie de publication **2.0.0**, avec l’historique Git du dépôt d’origine, un commit de préparation et le tag `v2.0.0`. Il ne contient ni dépendances installées, ni journaux de test, ni données locales de caisse.
+Ce répertoire est une copie de publication **2.2.0**. Il ne contient ni dépôt Git, ni dépendances installées, ni journaux de test, ni données locales de caisse.
 
-Pour un envoi par l’interface GitHub, déposer les fichiers et le dossier `icone/` à la racine du dépôt, sans le dossier parent `buvette-club-v2.0.0`. Le dossier caché `.git/` est réservé à Git et ne doit pas être téléversé par l’interface web. Pour conserver le commit et le tag sur GitHub, utiliser un client Git ; aucun envoi distant n’a été effectué pendant la préparation.
+Pour un envoi par l’interface GitHub, déposer les fichiers et le dossier `icone/` à la racine du dépôt, sans le dossier parent `buvette-club-v2.2.0`. Aucun envoi distant ni tag Git n’a été créé pendant la préparation.
 
 Avant exploitation : installer les règles fournies, publier tous les fichiers, activer explicitement la reprise selon [FIREBASE.md](FIREBASE.md), puis vérifier la connexion Google et deux comptes autorisés sur le domaine de production.
 

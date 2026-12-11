@@ -271,9 +271,9 @@
         nav {
           position: fixed; top: auto; bottom: 0; left: 0; right: 0;
           background: rgba(255,255,255,.95); border-top: 1px solid var(--bord); border-bottom: none;
-          padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; gap: 2px;
+          padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); justify-content: flex-start; gap: 2px; overflow-x: auto;
         }
-        nav button { flex-direction: column; gap: 3px; padding: 7px 4px; font-size: 10px; letter-spacing: 0; flex: 1; border-radius: 14px; }
+        nav button { flex-direction: column; gap: 3px; padding: 7px 4px; font-size: 10px; letter-spacing: 0; flex: 1 0 62px; border-radius: 14px; }
         nav button svg { width: 22px; height: 22px; }
         main { padding-bottom: 100px; }
         #toast { bottom: 90px; }
@@ -287,6 +287,29 @@
         main { padding: 14px 12px 100px; }
         .admin-liste { grid-template-columns: 1fr; }
       }
+
+      /* Inventaire : états lisibles sans dépendre de la couleur. */
+      .inv-intro { color: var(--muet); font-size: 13px; margin: -4px 0 14px; }
+      .inv-resume { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+      .inv-compteur { padding: 13px 15px; border: 1px solid var(--bord); border-radius: 14px; background: white; font-size: 12px; color: var(--muet); }
+      .inv-compteur strong { display: block; color: var(--texte); font-size: 23px; line-height: 1.15; }
+      .inv-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; margin-bottom: 24px; }
+      .inv-carte { background: white; border: 1px solid var(--bord); border-radius: 16px; overflow: hidden; box-shadow: var(--ombre); }
+      .inv-entete { display: flex; align-items: center; gap: 10px; padding: 14px; }
+      .inv-titre { flex: 1; min-width: 0; }
+      .inv-titre strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
+      .inv-titre small { display: block; margin-top: 3px; color: var(--muet); }
+      .inv-quantite { font-size: 22px; font-weight: 800; white-space: nowrap; }
+      .inv-lignes { border-top: 1px solid var(--bord); }
+      .inv-ligne { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid #f1efe8; font-size: 13px; }
+      .inv-ligne:last-child { border-bottom: 0; }
+      .inv-ligne .inv-nom { flex: 1; overflow-wrap: anywhere; }
+      .inv-badge { border-radius: 99px; padding: 4px 8px; white-space: nowrap; font-size: 11px; font-weight: 800; }
+      .inv-ok { color: #116640; background: #e6f5eb; }
+      .inv-bas { color: #795300; background: #fff1bd; }
+      .inv-rupture { color: #a42620; background: #fde9e7; }
+      .inv-commande { color: #50565f; background: #eef0f2; }
+      @media (max-width: 450px) { .inv-resume { gap: 6px; } .inv-compteur { padding: 10px 8px; font-size: 11px; } .inv-compteur strong { font-size: 19px; } }
 
       /* ---------- Rapport de fin de journée ---------- */
       .rp { color: var(--texte); }
@@ -314,6 +337,8 @@
       .rp-t td { padding: 8px 12px; border-bottom: 1px solid #f1efe8; text-align: right; vertical-align: middle; }
       .rp-t th:first-child, .rp-t td:first-child { text-align: left; }
       .rp-t tbody tr:last-child td { border-bottom: none; }
+      .rp-table-scroll { overflow-x: auto; }
+      .rp-table-scroll .rp-t { min-width: 560px; }
       .rp-t thead { display: table-header-group; }
       .rp-t tr { break-inside: avoid; page-break-inside: avoid; }
       .rp-t .nw { white-space: nowrap; }
@@ -348,6 +373,36 @@
         .rp-mvt td { padding: 6px 8px; }
       }
 
+      /* Mise en page adaptée aux écrans tactiles et aux grands écrans. */
+      @media screen and (min-width: 701px) and (max-width: 1050px) {
+        nav { justify-content: flex-start; overflow-x: auto; }
+        nav button { flex: 0 0 auto; padding: 10px 12px; white-space: nowrap; }
+      }
+      @media screen and (max-width: 700px) {
+        nav { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+        nav button { min-height: 48px; white-space: nowrap; }
+        main { min-width: 0; }
+        input, select, textarea, .prod input { font-size: 16px; }
+        .rp-sec { overflow-x: auto; }
+        .rp-sec > .rp-t:not(.rp-fin) { min-width: 480px; }
+        .rp-table-scroll .rp-t { min-width: 560px; }
+        .rp-barre { max-width: 65px; }
+        .prod, .var, .var-ligne, .champs2, .deux { min-width: 0; }
+        .var-ligne { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; }
+        .var-ligne.sans { grid-template-columns: minmax(0, 1fr) auto auto; }
+        .var-ligne .tag { padding: 0 10px; }
+        .acces-ligne { flex-wrap: wrap; }
+      }
+      @media screen and (max-width: 380px) {
+        .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .stats { gap: 5px; }
+        .stat { padding: 10px 5px; }
+        .stat .v { font-size: 16px; }
+        .card-ent .v, .card-sor .v { font-size: 19px; }
+        .rp-kpi .v { font-size: 17px; overflow-wrap: anywhere; }
+        .sheet { padding: 20px 16px; }
+      }
+
       @page { size: A4; margin: 12mm 11mm 14mm; @bottom-right { content: "Page " counter(page) " / " counter(pages); font-size: 9px; color: #777; } }
       @media print {
         html, body { background: #fff !important; }
@@ -363,6 +418,8 @@
         .rp-sec { box-shadow: none; border-radius: 8px; margin-bottom: 10px; }
         .rp-top { border-radius: 8px; margin-bottom: 10px; padding: 8px 14px; }
         .rp-t { font-size: 11px; }
+        .rp-table-scroll { overflow: visible; }
+        .rp-table-scroll .rp-t { min-width: 0; }
         .rp-t th, .rp-t td { padding: 5px 10px; }
         .rp-mvt td { padding: 3px 10px; font-size: 10.5px; }
         .rp-sec h3 { break-after: avoid; page-break-after: avoid; }
@@ -401,21 +458,25 @@
         <svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         Vente
       </button>
-      <button data-onglet="bilan" data-min="responsable">
-        <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
-        Bilan
+      <button data-onglet="inventaire" data-min="responsable">
+        <svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>
+        Inventaire
       </button>
       <button data-onglet="rapport-courant" data-min="responsable">
         <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
         En cours
       </button>
-      <button data-onglet="inventaire" data-min="responsable">
-        <svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>
-        Inventaire
+      <button data-onglet="bilan" data-min="responsable">
+        <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
+        Bilan
       </button>
       <button data-onglet="rapports" data-min="responsable">
         <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
         Rapports
+      </button>
+      <button data-onglet="produits" data-min="admin">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M9 10v9"/></svg>
+        Produits
       </button>
       <button data-onglet="admin" data-min="admin">
         <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
@@ -486,7 +547,7 @@
       // avec le champ role = "vendeur" | "responsable" | "admin". Gérés depuis Admin → Accès au site.
       var ROLES = { vendeur: 1, responsable: 2, admin: 3 };
       var NOM_ROLE = { vendeur: "Vendeur", responsable: "Responsable", admin: "Admin" };
-      var MIN_ONGLET = { vente: "vendeur", bilan: "responsable", "rapport-courant": "responsable", inventaire: "responsable", rapports: "responsable", admin: "admin" };
+      var MIN_ONGLET = { vente: "vendeur", bilan: "responsable", "rapport-courant": "responsable", inventaire: "responsable", rapports: "responsable", produits: "admin", admin: "admin" };
       var PRODUITS_DEFAUT = [
         { id: "cafe", nom: "Café", icone: "☕", iconeFichier: "cafe.png", prix: 0.5, stock: 50, actif: true, variantes: [] },
         { id: "snack", nom: "Snack", icone: "🍫", iconeFichier: "snack.png", prix: 1.0, stock: 30, actif: true, variantes: [
@@ -750,7 +811,7 @@
           (p.variantes || []).forEach(function (v) {
             var vPay = mvs.filter(function (m) { return m.varianteId === v.id && m.type === "vente"; });
             var vGra = mvs.filter(function (m) { return m.varianteId === v.id && m.type === "gratuit"; });
-            if (vPay.length + vGra.length === 0) return; // seulement celles vendues
+            // Conserver aussi les variantes invendues pour les prévisions de stock.
             parVariante.push({
               produit: p.nom, nom: v.nom, prix: v.prix, icone: p.icone, iconeFichier: v.iconeFichier || null,
               vendusPayants: vPay.reduce(function (s, m) { return s + m.quantite; }, 0),
@@ -845,20 +906,26 @@
           '<p class="rp-meta">' + (r.enCours ? 'Situation à ' : 'Clôturé à ') + heureTxt + '</p></div></div>';
         if (r.enCours) h += '<div class="rp-sec"><p class="rp-note">Rapport provisoire : la journée est encore ouverte. Les opérations en attente de synchronisation sont incluses et doivent être confirmées.</p></div>';
 
-        // Chiffres clés
+        // La trésorerie de la buvette ne constitue pas un bénéfice comptable.
+        var bm = r.mouvements || [];
+        var buvette = { recettes: 0, achats: 0, autresDepenses: 0 };
+        bm.forEach(function (m) {
+          if (m.type === "vente") buvette.recettes += m.montant;
+          else if (m.type === "achat") buvette.achats += Math.abs(m.montant);
+          else if (m.type === "sortie") buvette.autresDepenses += Math.abs(m.montant);
+        });
+        buvette.resultat = buvette.recettes - buvette.achats - buvette.autresDepenses;
         h += '<div class="rp-kpis">' +
-          '<div class="rp-kpi"><p class="l">Recettes</p><p class="v pos">' + euro(res.totalEntrees) + '</p></div>' +
-          '<div class="rp-kpi"><p class="l">Articles vendus</p><p class="v">' + res.nbVentes + '</p></div>' +
-          '<div class="rp-kpi"><p class="l">Offerts</p><p class="v">' + res.nbGratuits + '</p></div>' +
-          '<div class="rp-kpi solde"><p class="l">Solde</p><p class="v ' + (res.solde >= 0 ? "ok" : "ko") + '">' + signe(res.solde) + '</p></div></div>';
-
-        // Bilan financier
-        h += '<div class="rp-sec insecable"><h3>Bilan financier</h3><table class="rp-t rp-fin"><tbody>' +
-          '<tr><td>Recettes des ventes (' + res.nbVentes + ' article' + (res.nbVentes > 1 ? "s" : "") + ')</td><td class="pos">' + signe(res.totalEntrees) + '</td></tr>' +
-          '<tr><td>Achats de produits (' + res.nbAchats + ')</td><td class="neg">' + signe(-res.totalAchats) + '</td></tr>' +
-          '<tr><td>Dépenses libres (' + res.nbSorties + ')</td><td class="neg">' + signe(-res.totalSorties) + '</td></tr>' +
-          '<tr class="rp-total"><td>Solde</td><td class="' + (res.solde >= 0 ? "pos" : "neg") + '">' + signe(res.solde) + '</td></tr>' +
-          '<tr><td>' + (r.enCours ? 'En caisse actuellement' : 'En caisse à la clôture') + '</td><td><b>' + euro(res.caisseFin) + '</b></td></tr></tbody></table></div>';
+          '<div class="rp-kpi solde"><p class="l">Ventes − dépenses</p><p class="v ' + (buvette.resultat >= 0 ? "ok" : "ko") + '">' + signe(buvette.resultat) + '</p></div>' +
+          '<div class="rp-kpi"><p class="l">Recettes buvette</p><p class="v">' + euro(buvette.recettes) + '</p></div>' +
+          '<div class="rp-kpi"><p class="l">Dépenses enregistrées</p><p class="v">' + euro(buvette.achats + buvette.autresDepenses) + '</p></div>' +
+          '<div class="rp-kpi"><p class="l">Articles vendus</p><p class="v">' + res.nbVentes + '</p></div></div>';
+        h += '<div class="rp-sec insecable"><h3>01 · Rentabilité de la buvette</h3><table class="rp-t rp-fin"><tbody>' +
+          '<tr><td>Recettes des ventes</td><td>' + signe(buvette.recettes) + '</td></tr>' +
+          '<tr><td>Achats de produits enregistrés avec montant</td><td>' + signe(-buvette.achats) + '</td></tr>' +
+          '<tr><td>Autres dépenses enregistrées</td><td>' + signe(-buvette.autresDepenses) + '</td></tr>' +
+          '<tr class="rp-total"><td>Ventes moins dépenses totales</td><td>' + signe(buvette.resultat) + '</td></tr></tbody></table>' +
+          '<p class="rp-note">Ce solde dépend des dépenses saisies sur la période. Il ne tient pas compte de la valeur du stock initial ou restant : il ne permet donc pas, à lui seul, de calculer le bénéfice ou la marge réelle. Tournoi et mouvements de caisse exclus.</p></div>';
 
         // Best-seller
         if (res.top && res.top.score > 0) {
@@ -869,12 +936,12 @@
         }
 
         // Ventes par produit (préparations en sous-lignes)
-        var vendus = res.parProduit.filter(function (p) { return p.vendusPayants + p.offerts > 0; });
+        var vendus = res.parProduit.filter(function (p) { return p.vendusPayants + p.offerts > 0; }).sort(function (a, b) { return b.recette - a.recette; });
         var nonVendus = res.parProduit.filter(function (p) { return p.vendusPayants + p.offerts === 0; });
         var maxRec = 0;
         vendus.forEach(function (p) { if (p.recette > maxRec) maxRec = p.recette; });
         var totV = 0, totO = 0, totR = 0;
-        h += '<div class="rp-sec"><h3>Ventes par produit</h3>';
+        h += '<div class="rp-sec"><h3>02 · Recettes par produit</h3>';
         if (vendus.length === 0) {
           h += '<p class="vide">Aucune vente.</p>';
         } else {
@@ -899,17 +966,36 @@
         }
         h += '</div>';
 
-        // Achats et stock final
-        var lignesStock = res.parProduit.filter(function (p) { return p.achetes > 0 || p.stockFin != null; });
-        if (lignesStock.length) {
-          h += '<div class="rp-sec insecable"><h3>Achats et stock final</h3><table class="rp-t"><thead><tr><th>Produit</th><th>Acheté</th><th>Coût</th><th>Stock final</th></tr></thead><tbody>';
-          lignesStock.forEach(function (p) {
-            h += '<tr><td><div class="rp-prod">' + imgRapport(fichierRapportProduit(p), p.icone, 26) + '<b>' + esc(p.nom) + '</b></div></td>' +
-              '<td>' + (p.achetes || "—") + '</td><td>' + (p.coutAchats ? euro(p.coutAchats) : "—") + '</td>' +
-              '<td><b>' + (p.stockFin == null ? "à la commande" : p.stockFin) + '</b></td></tr>';
+        // Les quantités observées sont une base de prévision, pas une demande certaine.
+        var lignesStock = res.parProduit.slice().sort(function (a, b) {
+          return (b.vendusPayants + b.offerts) - (a.vendusPayants + a.offerts);
+        });
+        h += '<div class="rp-sec"><h3>03 · Stocks et préparation de la prochaine édition</h3>' +
+          '<p class="rp-note">Classé par quantités sorties (ventes + offerts). Ces quantités constituent une base à adapter à la fréquentation prévue ; une rupture peut avoir limité les ventes. Les achats correspondent aux réapprovisionnements enregistrés pendant la période.</p>' +
+          '<div class="rp-table-scroll"><table class="rp-t"><thead><tr><th>Produit / variante</th><th>Vendus</th><th>Offerts</th><th>Sortis</th><th>Réappro.</th><th>Restants</th></tr></thead><tbody>';
+        lignesStock.forEach(function (p) {
+          h += '<tr><td><b>' + esc(p.nom) + '</b></td><td>' + p.vendusPayants + '</td><td>' + p.offerts + '</td><td><b>' + (p.vendusPayants + p.offerts) + '</b></td><td>' + (p.achetes || 0) + '</td><td>' + (p.stockFin == null ? 'À la commande' : p.stockFin) + '</td></tr>';
+          (res.parVariante || []).filter(function (v) { return v.produit === p.nom; }).sort(function (a, b) { return (b.vendusPayants + b.offerts) - (a.vendusPayants + a.offerts); }).forEach(function (v) {
+            h += '<tr class="rp-sub"><td>' + esc(v.nom) + '</td><td>' + v.vendusPayants + '</td><td>' + v.offerts + '</td><td>' + (v.vendusPayants + v.offerts) + '</td><td>—</td><td>' + (v.stockFin == null ? 'À la commande' : v.stockFin) + '</td></tr>';
+          });
+        });
+        h += '</tbody></table></div><p class="rp-note">Les anciens rapports ne contiennent pas toujours les variantes invendues. Les réapprovisionnements sont affichés au niveau du produit.</p></div>';
+
+        h += '<div class="rp-sec insecable"><h3>Situation de caisse</h3><table class="rp-t rp-fin"><tbody><tr><td>' + (r.enCours ? 'En caisse actuellement' : 'En caisse à la clôture') + '</td><td>' + euro(res.caisseFin) + '</td></tr></tbody></table><p class="rp-note">Ce montant comprend les autres mouvements de caisse et ne représente pas le résultat de la buvette.</p></div>';
+
+        // Détail individuel conservé pour le contrôle des ventes et des offres.
+        var articles = (r.mouvements || []).filter(function (m) { return m.type === "vente" || m.type === "gratuit"; }).slice().sort(function (a, b) { return a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)); });
+        h += '<div class="rp-sec"><h3>Liste des ventes et offres, article par article</h3>';
+        if (!articles.length) h += '<p class="vide">Aucune vente ni offre.</p>';
+        else {
+          h += '<div class="rp-table-scroll"><table class="rp-t"><thead><tr><th>Date et heure</th><th>Article</th><th>Type</th><th>Montant</th></tr></thead><tbody>';
+          articles.forEach(function (m) {
+            var q = Math.max(1, m.quantite || 1), total = centimes(m.montant), base = Math.trunc(total / q), reste = total - base * q;
+            for (var i = 0; i < q; i++) h += '<tr><td>' + esc(new Date(m.date).toLocaleString("fr-FR")) + '</td><td>' + esc(m.produitNom) + '</td><td>' + (m.type === "gratuit" ? "Offert" : "Vendu") + '</td><td>' + euro((base + (i < reste ? 1 : 0)) / 100) + '</td></tr>';
           });
           h += '</tbody></table></div>';
         }
+        h += '</div>';
 
         // Répartition horaire
         var hs = Object.keys(res.horaires || {}).sort(function (a, b) { return a - b; });
@@ -1365,7 +1451,7 @@
           var actifs = etat.produits.filter(function (p) { return p.actif; });
           html += '<div class="grille">';
           if (actifs.length === 0) {
-            html += '<p class="vide" style="grid-column:1/-1">Aucun produit actif. Ajoutez-en dans l\'onglet Admin.</p>';
+            html += '<p class="vide" style="grid-column:1/-1">Aucun produit actif. Ajoutez-en dans l\'onglet Produits.</p>';
           }
           actifs.forEach(function (p) {
             var aVar = p.variantes && p.variantes.length > 0;
@@ -1413,23 +1499,36 @@
         }
 
         if (onglet === "inventaire") {
-          html += '<h2>Stock restant</h2><div class="bloc">';
+          // Les alertes portent sur chaque article suivi (variante ou produit simple).
+          var articlesStock = [];
           etat.produits.forEach(function (pr) {
-            var vendus = mvs.filter(function (m) {
-              return m.produitId === pr.id && (m.type === "vente" || m.type === "gratuit");
-            }).reduce(function (s, m) { return s + m.quantite; }, 0);
-            var stockTot = pr.variantes && pr.variantes.length ? pr.variantes.reduce(function (s, v) { return s + v.stock; }, 0) : pr.stock;
-            html += '<div class="rang"><span class="ico">' + iconeAff(pr, 30) + '</span>' +
-              '<div class="flex1"><p class="nom">' + esc(pr.nom) + '</p>' +
-              (suitStock(pr)
-                ? '<p style="font-size:13px;color:#525252;margin:4px 0 0">Vendus : <b>' + vendus + '</b> · Restants : <b>' + stockTot + '</b></p>'
-                : '<p style="font-size:13px;color:#525252;margin:4px 0 0">Commandés : <b>' + vendus + '</b> · à la commande (pas de stock)</p>');
-            if (pr.variantes && pr.variantes.length) {
-              pr.variantes.forEach(function (v) {
-                html += '<p style="font-size:12px;color:#6B6B66;margin:2px 0 0">' + esc(v.nom) + ' : <b>' + (suitStock(pr) ? v.stock + '</b> restants' : nbVendus(pr.id, v.id) + '</b> commandés') + '</p>';
-              });
-            }
-            html += '</div></div>';
+            if (!suitStock(pr)) return;
+            (pr.variantes && pr.variantes.length ? pr.variantes : [pr]).forEach(function (article) { articlesStock.push(article.stock); });
+          });
+          var nbRupture = articlesStock.filter(function (n) { return n <= 0; }).length;
+          var nbBas = articlesStock.filter(function (n) { return n > 0 && n <= 5; }).length;
+          var nbDisponible = articlesStock.filter(function (n) { return n > 5; }).length;
+          function badgeStock(n) {
+            return n <= 0 ? '<span class="inv-badge inv-rupture">Épuisé · 0</span>' : n <= 5 ? '<span class="inv-badge inv-bas">Stock bas · ' + n + '</span>' : '<span class="inv-badge inv-ok">Disponible · ' + n + '</span>';
+          }
+          function urgenceStock(pr) {
+            if (!suitStock(pr)) return 3;
+            var stocks = pr.variantes && pr.variantes.length ? pr.variantes.map(function (v) { return v.stock; }) : [pr.stock];
+            return stocks.some(function (n) { return n <= 0; }) ? 0 : stocks.some(function (n) { return n <= 5; }) ? 1 : 2;
+          }
+          html += '<h2>Stock en un coup d’œil</h2><p class="inv-intro">Alertes par produit ou variante : épuisé à 0, stock bas de 1 à 5. Les articles à la commande ne sont pas comptés.</p>' +
+            '<div class="inv-resume"><div class="inv-compteur"><strong>' + nbRupture + '</strong>Épuisés</div><div class="inv-compteur"><strong>' + nbBas + '</strong>Stocks bas</div><div class="inv-compteur"><strong>' + nbDisponible + '</strong>Disponibles</div></div><div class="inv-grille">';
+          etat.produits.slice().sort(function (a, b) { return urgenceStock(a) - urgenceStock(b); }).forEach(function (pr) {
+            var variantes = pr.variantes || [], suivi = suitStock(pr);
+            var total = variantes.length ? variantes.reduce(function (s, v) { return s + v.stock; }, 0) : pr.stock;
+            var sortis = mvs.filter(function (m) { return m.produitId === pr.id && (m.type === "vente" || m.type === "gratuit"); }).reduce(function (s, m) { return s + m.quantite; }, 0);
+            html += '<article class="inv-carte"><div class="inv-entete">' + iconeAff(pr, 36) + '<div class="inv-titre"><strong>' + esc(pr.nom) + '</strong><small>' + sortis + ' sorti' + (sortis > 1 ? 's' : '') + ' (ventes + offerts)' + (pr.actif ? '' : ' · inactif') + '</small></div>' +
+              (suivi ? '<span class="inv-quantite">' + total + '</span>' : '<span class="inv-badge inv-commande">À la commande</span>') + '</div><div class="inv-lignes">';
+            if (!variantes.length) html += '<div class="inv-ligne"><span class="inv-nom">' + (suivi ? 'Stock restant' : 'Pas de stock suivi') + '</span>' + (suivi ? badgeStock(total) : '') + '</div>';
+            variantes.slice().sort(function (a, b) { return suivi ? a.stock - b.stock : 0; }).forEach(function (v) {
+              html += '<div class="inv-ligne"><span class="inv-nom">' + esc(v.nom) + '</span>' + (suivi ? badgeStock(v.stock) : '<span class="inv-badge inv-commande">' + nbVendus(pr.id, v.id) + ' commandé(s)</span>') + '</div>';
+            });
+            html += '</div></article>';
           });
           html += '</div>';
 
@@ -1457,7 +1556,7 @@
             '<button class="btn btn-rouge" style="margin-top:12px" data-act="sortie">Enregistrer la sortie</button></div>';
         }
 
-        if (onglet === "admin") {
+        if (onglet === "produits") {
           html += '<h2>Nouveau produit</h2><div class="panel">' +
             '<div class="deux" style="grid-template-columns:2fr 1fr">' +
             '<label>Nom<input type="text" id="ad-nom" placeholder="Ex : Chocolat chaud"></label>' +
@@ -1500,6 +1599,9 @@
               '<button class="tag tag-supp" data-supp="' + pr.id + '">Supprimer</button></div></div>';
           });
           html += '</div>';
+        }
+
+        if (onglet === "admin") {
           if (fb.fs && !fb.local) {
             if (listeAcces === null) chargerAcces();
             html += '<h2>Accès au site</h2><div class="panel">' +

@@ -83,7 +83,7 @@ rendre=function(){normaliserCaisse(etat);rendreInitial();
   }
 };
 var rapportInitial=htmlRapportDetail;
-htmlRapportDetail=function(r){var h=rapportInitial(r),c=r.controleCaisse;if(c){h=h.replace('<div class="rp-sec insecable"><h3>Bilan financier', '<div class="rp-sec insecable"><h3>Contrôle de caisse</h3><p>Fond : '+euro(c.fond)+' · Attendu : '+euro(c.attendu)+' · Compté : '+euro(c.compte)+' · Écart : '+euro(c.ecart)+'</p><p>'+esc(c.observation)+'</p></div><div class="rp-sec insecable"><h3>Bilan financier');}return h;};
+htmlRapportDetail=function(r){var h=rapportInitial(r),c=r.controleCaisse;if(c){h=h.replace('<div class="rp-sec insecable"><h3>Situation de caisse', '<div class="rp-sec insecable"><h3>Contrôle de caisse</h3><p>Fond : '+euro(c.fond)+' · Attendu : '+euro(c.attendu)+' · Compté : '+euro(c.compte)+' · Écart : '+euro(c.ecart)+'</p><p>'+esc(c.observation)+'</p></div><div class="rp-sec insecable"><h3>Situation de caisse');}return h;};
 // Refus de vente si le panier dépasse le stock disponible.
 var venteInitiale=enregistrerVente,commandeInitiale=enregistrerCommande;
 enregistrerVente=function(p,payant,v){

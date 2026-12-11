@@ -149,7 +149,7 @@ htmlRapportDetail = function (r) {
     sections += '</tbody></table><p class="rp-note">Total dépôts : <b>' + euro(c.totalDepots) + '</b> · Total retraits : <b>' + euro(c.totalRetraits) +
       '</b> · Impact net caisse : <b>' + (c.totalDepots - c.totalRetraits >= 0 ? '+' : '') + euro(c.totalDepots - c.totalRetraits) + '</b> (hors solde d\'exploitation)</p></div>';
   }
-  return sections ? h.replace('<div class="rp-sec insecable"><h3>Bilan financier', sections + '<div class="rp-sec insecable"><h3>Bilan financier') : h;
+  return sections ? h.replace('<div class="rp-sec"><h3>Détail des mouvements', sections + '<div class="rp-sec"><h3>Détail des mouvements') : h;
 };
 // ---------- Historique du bilan : icônes + badge CB (par identifiant) ----------
 function iconeMouvement(m) {

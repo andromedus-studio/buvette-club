@@ -1,5 +1,13 @@
 # Historique des versions
 
+## 2.2.0 — 11 décembre 2026
+
+- Rapport et suivi en cours : recettes et dépenses de la buvette, classement des ventes et tableau de stocks pour préparer les prochaines éditions.
+- Inventaire visuel avec alertes de stock par produit et variante.
+- Nouvel onglet Produits réservé aux administrateurs et navigation réorganisée.
+- Adaptations de la navigation, des tableaux et des formulaires aux petits écrans.
+- Détail du contrôle de caisse conservé dans les rapports clôturés.
+
 ## 2.1.4 — 8 décembre 2026
 
 ### Nouveau module `tournoi.js` (chargé après `sync-caisse.js`)
