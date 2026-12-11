@@ -1313,6 +1313,15 @@
         rendre();
       });
 
+      function reinitialiserAvecCatalogue() {
+        var produits = JSON.parse(JSON.stringify(etat.produits));
+        produits.forEach(function (p) { p.stock = 0; (p.variantes || []).forEach(function (v) { v.stock = 0; }); });
+        etat = { produits: produits, mouvements: [], caisse: 0, fond: 0, bilans: [], session: nouvelId(), _revision: etat._revision };
+        commande = []; achatSel = ""; rapportVu = null;
+        if (sauver() === false) return;
+        flash("Remise à zéro enregistrée ; produits et accès conservés"); rendre();
+      }
+
       // ---------- Confirmation ----------
 
       var confirmCb = null;
@@ -1620,7 +1629,11 @@
               '<label>Rôle<select id="acc-role">' + optionsRoles("vendeur") + '</select></label>' +
               '<button class="btn btn-noir" data-act="acces-ajouter">Ajouter l\'accès</button></div></div>';
           }
-          html += '<button class="btn btn-gris" data-act="reset-all">♻️ Réinitialiser toute l\'application</button>';
+          html += '<div class="panel"><h2>Remise à zéro en conservant le catalogue</h2>' +
+            '<p>Cette action remet à zéro tous les stocks, le fond et la caisse ; elle retire les mouvements de la journée et les rapports archivés de l’application.</p>' +
+            '<p>Les produits, variantes, noms, prix, images, visibilité et modes de stock sont conservés, ainsi que les comptes Gmail et leurs rôles. Les anciens mouvements synchronisés restent conservés dans l’historique technique sur le serveur.</p>' +
+            '<p>Exportez une sauvegarde JSON avant de continuer et arrêtez les saisies sur les autres appareils. Toute opération encore en attente devra être vérifiée.</p>' +
+            '<button class="btn btn-rouge" data-act="reset-catalogue">Réinitialiser en gardant les produits</button></div>';
         }
 
         // Rapport provisoire calculé à la demande, sans clôture ni archivage.
@@ -1802,11 +1815,15 @@
           etat.produits.push({ id: nouvelId(), nom: nom, icone: icone, iconeFichier: fichier, prix: Math.max(0, prix), stock: Math.max(0, stock), actif: true, variantes: [] });
           if (sauver() === false) return; flash(nom + " ajouté ✅"); rendre();
         }
-        if (act === "reset-all") {
-          demanderConfirmation("Tout réinitialiser ? Produits, mouvements et caisse reviennent aux valeurs de départ (les rapports archivés sont conservés).", function () {
-            etat = { produits: JSON.parse(JSON.stringify(PRODUITS_DEFAUT)), mouvements: [], caisse: 0, bilans: etat.bilans, session: nouvelId() };
-            if (sauver() === false) return; flash("App réinitialisée"); rendre();
+        if (act === "reset-catalogue") {
+          if (!peut("admin") || !peutCloturer()) return;
+          var revisionReset = etat._revision, sessionReset = etat.session;
+          demanderConfirmation("Réinitialiser ? Les stocks, le fond et la caisse seront mis à zéro ; les mouvements de la journée et les rapports archivés seront retirés de l’application. Les produits, variantes, images et comptes Gmail avec leurs rôles seront conservés. Les anciens mouvements synchronisés restent dans l’historique technique du serveur. Exportez une sauvegarde et arrêtez les saisies sur les autres appareils avant de confirmer.", function () {
+            if (!peut("admin") || !peutCloturer()) return;
+            if (!fb.local && (etat._revision !== revisionReset || etat.session !== sessionReset)) { flash("La caisse a changé : vérifiez les données et recommencez."); return; }
+            reinitialiserAvecCatalogue();
           });
+          return;
         }
         if (el.dataset.toggle) {
           var t = etat.produits.find(function (x) { return x.id === el.dataset.toggle; });
