@@ -118,14 +118,23 @@ var rapportTournoiPrecedent = htmlRapportDetail;
 htmlRapportDetail = function (r) {
   var h = rapportTournoiPrecedent(r);
   var sections = '';
-  if (Array.isArray(r.resume.ruptures) && r.resume.ruptures.length) {
-    sections += '<div class="rp-sec"><h3>Ruptures de stock pendant la période</h3><table class="rp-t"><thead><tr><th>Produit</th><th>Dernier article</th><th>Date et heure</th></tr></thead><tbody>';
-    r.resume.ruptures.forEach(function(x){
+  // Les anciens rapports peuvent conserver les mouvements sans résumé des ruptures.
+  var ruptures = Array.isArray(r.resume.ruptures) ? r.resume.ruptures : (r.mouvements || []).filter(function(m) {
+    return (m.type === 'vente' || m.type === 'gratuit') && m.stockAvant > 0 && m.stockApres === 0;
+  }).map(function(m) { return {produit:m.produitNom, date:m.date, type:m.type}; });
+  ruptures = ruptures.slice().sort(function(a,b) { return String(a.date).localeCompare(String(b.date)); });
+  var sectionRuptures = '<div class="rp-sec"><h3>04 · Ruptures de stock pendant la période</h3>';
+  if (!ruptures.length) sectionRuptures += '<p class="rp-note">Aucune rupture enregistrée sur cette période.</p>';
+  else {
+    sectionRuptures += '<div class="rp-table-scroll"><table class="rp-t"><thead><tr><th>Produit / variante</th><th>Dernier article</th><th>Date et heure</th></tr></thead><tbody>';
+    ruptures.forEach(function(x) {
       var date = new Date(x.date);
-      sections += '<tr><td>' + esc(x.produit) + (x.variante ? ' — ' + esc(x.variante) : '') + '</td><td>' + (x.type === 'gratuit' ? 'Offert' : 'Vendu') + '</td><td>' + esc(date.toLocaleString('fr-FR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})) + '</td></tr>';
+      sectionRuptures += '<tr><td><b>' + esc(x.produit) + (x.variante ? ' — ' + esc(x.variante) : '') + '</b></td><td>' + (x.type === 'gratuit' ? 'Offert' : 'Vendu') + '</td><td>' + esc(date.toLocaleString('fr-FR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})) + '</td></tr>';
     });
-    sections += '</tbody></table><p class="rp-note">Heure enregistrée sur le poste de vente. Les ruptures antérieures à cette fonctionnalité ou dues à un ajustement manuel ne sont pas forcément connues.</p></div>';
+    sectionRuptures += '</tbody></table></div>';
   }
+  sectionRuptures += '<p class="rp-note">Ruptures enregistrées lors de ventes ou d’articles offerts, y compris après réapprovisionnement. L’heure est celle du poste de vente. Les ruptures antérieures à cette fonctionnalité et les ajustements manuels peuvent manquer.</p></div>';
+  h = h.replace('<div class="rp-sec insecable"><h3>Situation de caisse', sectionRuptures + '<div class="rp-sec insecable"><h3>Situation de caisse');
 
   var t = r.resume.tournoi;
   if (t && (t.nbInscriptions > 0 || t.nbPrix > 0)) {

@@ -3,6 +3,10 @@ const c=environment().context;vm.runInContext(fs.readFileSync('tournoi.js','utf8
 function go(s){return vm.runInContext(s,c)}
 go('etat.produits=[{id:"cafe",nom:"Café",prix:1,stock:1,actif:true,variantes:[]},{id:"soda",nom:"Soda",prix:1,stock:0,actif:true,variantes:[{id:"fanta",nom:"Fanta",prix:1,stock:1}]}];etat.mouvements=[];etat.bilans=[];etat.caisse=0;enregistrerVente(etat.produits[0],true);enregistrerVente(etat.produits[1],false,etat.produits[1].variantes[0]);');
 let r=go('construireRapport()');assert.equal(r.resume.ruptures.length,2);assert.equal(r.resume.ruptures.find(x=>x.produit==='Café').type,'vente');assert.equal(r.resume.ruptures.find(x=>x.produit.includes('Fanta')).type,'gratuit');assert.match(go('htmlRapportDetail(construireRapport())'),/Ruptures de stock/);
+let rendu=go('var rapportArchive=construireRapport();htmlRapportDetail(rapportArchive)');assert.ok(rendu.indexOf('Stocks et préparation') < rendu.indexOf('Ruptures de stock'));assert.match(rendu,/Fanta/);assert.match(rendu,/Date et heure/);
+assert.match(go('delete rapportArchive.resume.ruptures;htmlRapportDetail(rapportArchive)'),/Fanta/);
+assert.match(go('etat.mouvements=[];htmlRapportDetail(construireRapport())'),/Aucune rupture enregistrée/);
+go('etat.mouvements=rapportArchive.mouvements');
 go('achatSel="soda|fanta";enregistrerAchat(etat.produits[1],2,2)');r=go('construireRapport()');assert.equal(r.resume.ruptures.length,2);
 go('enregistrerVente(etat.produits[1],true,etat.produits[1].variantes[0]);enregistrerVente(etat.produits[1],true,etat.produits[1].variantes[0])');r=go('construireRapport()');assert.equal(r.resume.ruptures.length,3);assert.equal(r.resume.ruptures.filter(x=>x.produit.includes('Fanta') && x.type==='vente').length,1);
 go('annulerMouvement(etat.mouvements[0].id)');r=go('construireRapport()');assert.equal(r.resume.ruptures.length,2);
