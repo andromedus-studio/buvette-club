@@ -1,5 +1,10 @@
 # Historique des versions
 
+## Non publié
+
+- Suppression des produits et variantes : ne plus refuser l'opération lorsque seul leur ordre interne diffère ; les autres modifications restent contrôlées.
+- Ajout d'une correction manuelle des positions du catalogue pour les administrateurs, avec contrôle des modifications concurrentes. Voir [ORDRE-CATALOGUE.md](ORDRE-CATALOGUE.md).
+
 ## 2.2.0 — 11 décembre 2026
 
 - Rapport et suivi en cours : recettes et dépenses de la buvette, classement des ventes et tableau de stocks pour préparer les prochaines éditions.

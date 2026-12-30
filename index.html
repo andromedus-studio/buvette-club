@@ -1620,6 +1620,7 @@
         }
 
         if (onglet === "admin") {
+          if (fb.fs && !fb.local) html += '<div class="panel"><h2>Ordre du catalogue</h2><p>Corrige les positions internes sans modifier les noms, prix ou stocks. Arrêtez les modifications du catalogue sur les autres appareils et vérifiez les files avant de continuer.</p><button class="btn btn-gris" data-act="corriger-ordre">Corriger l’ordre du catalogue</button></div>';
           if (fb.fs && !fb.local) {
             if (listeAcces === null) chargerAcces();
             html += '<h2>Accès au site</h2><div class="panel">' +
@@ -1786,6 +1787,7 @@
           return;
         }
         var act = el.dataset.act;
+        if (act === "corriger-ordre") { if (peut("admin")) demanderConfirmation("Corriger les positions internes du catalogue ? Vérifiez que les autres appareils ont synchronisé leurs opérations et n’utilisent pas le catalogue pendant la correction.", renumeroterCatalogue); return; }
         if (act === "acces-ajouter") { ajouterAcces(); return; }
         if (act === "cmd-paye" && commande.length) enregistrerCommande(true);
         if (act === "cmd-gratuit" && commande.length) enregistrerCommande(false);
