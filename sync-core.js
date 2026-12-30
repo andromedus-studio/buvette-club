@@ -37,6 +37,26 @@
     state.bilans=records.filter(d=>d.type==='rapport').map(d=>clone(d.value)).sort((a,b)=>a.dateCloture.localeCompare(b.dateCloture)||a.id.localeCompare(b.id));
     return state;
   }
+  function planOrdre(docs) {
+    var produits=[], variantes=new Map();
+    Object.keys(docs).forEach(function(id) {
+      var d=docs[id];
+      if(d.type!=='produit' && d.type!=='variante')return;
+      if(!d.value || typeof d.value.id!=='string' || !Number.isSafeInteger(d.ordre) || (d.type==='variante' && typeof d.produitId!=='string'))throw Error('Ordre du catalogue invalide : aucune modification effectuée.');
+      var liste=d.type==='produit'?produits:(variantes.get(d.produitId)||[]);
+      if(d.type==='variante')variantes.set(d.produitId,liste);
+      liste.push({id:id,doc:d});
+    });
+    var ids=new Set(produits.map(x=>x.doc.value.id));
+    if(ids.size!==produits.length || [...variantes.keys()].some(id=>!ids.has(id)))throw Error('Catalogue incohérent : aucune modification effectuée.');
+    var changements=[];
+    function classer(liste) {
+      liste.sort((a,b)=>a.doc.ordre-b.doc.ordre || a.doc.value.id.localeCompare(b.doc.value.id));
+      liste.forEach((item,i)=>{if(item.doc.ordre!==i)changements.push({id:item.id,ordre:i});});
+    }
+    classer(produits);variantes.forEach(classer);
+    return changements;
+  }
   function fields(before,after,path,out,delta) {
     if(equal(before,after))return;
     if(before && after && typeof before==='object' && typeof after==='object' && !Array.isArray(before) && !Array.isArray(after)) {
@@ -83,7 +103,10 @@
     }
     if(change.remove) {
       if(!doc)throw business('Le mouvement à annuler est absent ou non confirmé.','conflit');
-      if(!equal(doc,change.remove))throw business('Cet élément a changé : vérifier avant de le supprimer.','conflit');return null;
+      var actuel=clone(doc), attendu=clone(change.remove);
+      // L'ordre serveur peut différer des positions recalculées dans la liste locale.
+      if(['produit','variante'].includes(actuel.type) && actuel.type===attendu.type) {delete actuel.ordre;delete attendu.ordre;}
+      if(!equal(actuel,attendu))throw business('Cet élément a changé : vérifier avant de le supprimer.','conflit');return null;
     }
     if(!doc)throw business('Produit ou donnée supprimée depuis la saisie.','conflit');
     var result=clone(doc);
@@ -117,7 +140,7 @@
     next[key('o_',op.id)]={type:'operation',uid:op.uid,date:op.date,session:op.session};
     return next;
   }
-  var api={clone,encode,decode,operation,apply,applyOperation,lookup,key,equal,business};
+  var api={clone,encode,decode,planOrdre,operation,apply,applyOperation,lookup,key,equal,business};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.BuvetteSync=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

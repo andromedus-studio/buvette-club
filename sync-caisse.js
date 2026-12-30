@@ -46,6 +46,30 @@ function enregistrerCache() {
   catch(err) {messageSync='Cache non sauvegardé : exporter les données avant de quitter.';}
 }
 function docsRef() {return fb.fs.collection('buvette_caisses').doc(caissePartagee).collection('donnees');}
+async function renumeroterCatalogue() {
+  if(fb.local || !fb.user || fb.role!=='admin' || !syncPrete || !caissePartagee || !navigator.onLine || !rechargerFile() || fileOperations.length) {
+    flashInitial('Connexion administrateur et file locale vide nécessaires.');return;
+  }
+  var epoch=generationSync, collection=docsRef();
+  try {
+    var snap=await collection.get({source:'server'}), docs={};
+    snap.forEach(d=>{docs[d.id]=d.data();});
+    if(!docs.meta || !Number.isSafeInteger(docs.meta.revision))throw Error('Révision de caisse invalide.');
+    var changements=SYNC.planOrdre(docs);
+    if(!changements.length){flashInitial('L’ordre du catalogue est déjà régulier.');return;}
+    if(changements.length>440)throw Error('Catalogue trop volumineux pour une correction atomique.');
+    var ids=Object.keys(docs).filter(id=>docs[id].type==='produit'||docs[id].type==='variante');
+    await fb.fs.runTransaction(async function(tx) {
+      if(epoch!==generationSync || !fb.user || fb.user.uid!==uidSync || fb.role!=='admin' || !rechargerFile() || fileOperations.length)throw Error('Session ou file locale modifiée ; recommencer.');
+      var refs=['meta'].concat(ids).map(id=>collection.doc(id));
+      var actuels=await Promise.all(refs.map(ref=>tx.get(ref)));
+      if(actuels.some((s,i)=>!s.exists || !SYNC.equal(s.data(),docs[refs[i].id])))throw Error('La caisse ou le catalogue a changé ; recommencer.');
+      changements.forEach(c=>tx.update(collection.doc(c.id),'ordre',c.ordre));
+      tx.update(collection.doc('meta'),'revision',docs.meta.revision+1);
+    });
+    flashInitial('Ordre du catalogue corrigé.');
+  } catch(err) {flashInitial('Ordre non corrigé : '+(err.message||'erreur de connexion ou de droits.'));}
+}
 function connecterCaisse(id,epoch) {
   if(epoch!==generationSync)return;
   if(caissePartagee===id && stopEcoute)return;

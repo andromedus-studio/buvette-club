@@ -66,6 +66,14 @@ async function client(uid,role='vendeur',storage) {
  await waitFor(()=>b.c.etat.mouvements.length===22&&restored.c.etat.mouvements.length===22,'réinitialisation du scénario fictif');
  // Deux postes demandent la dernière unité : une seule confirmation, pas de stock négatif.
  const admin=await client('admin','admin');
+ const ordreRef=admin.db.doc('buvette_caisses/test/donnees/p_cafe');
+ await ordreRef.update('ordre',7);
+ await assertFails(b.db.doc('buvette_caisses/test/donnees/p_cafe').update('ordre',0));
+ vm.runInContext('flashInitial=function(m){lastMessage=m;}',admin.c);
+ await admin.c.renumeroterCatalogue();
+ assert.equal((await ordreRef.get({source:'server'})).data().ordre,0);
+ assert.match(admin.c.lastMessage,/corrigé/);
+ console.log('OK ordre Firestore : correction administrateur et refus vendeur.');
  await admin.db.doc('buvette_caisses/test/donnees/p_cafe').update('value.stock',1);
  await waitFor(()=>restored.c.etat.produits[0].stock===1&&b.c.etat.produits[0].stock===1,'dernier stock');
  vm.runInContext('enregistrerVente(etat.produits[0],true)',restored.c);vm.runInContext('enregistrerVente(etat.produits[0],true)',b.c);
