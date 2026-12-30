@@ -23,6 +23,10 @@ Voir **[FIREBASE.md](FIREBASE.md)** pour les services, les règles `firestore.ru
 
 Le solde de la journée représente les recettes moins les dépenses enregistrées. Il ne représente pas une marge comptable complète (le coût du stock initial n’est pas calculé). Les dépôts, retraits, inscriptions et prix sont gérés dans Bilan. Le comptage par coupures n’est pas proposé.
 
+## Images des produits
+
+Le choix d’images charge à chaque ouverture la liste du dossier `icone/` de la branche `main` du dépôt GitHub public. Ajouter les fichiers image dans ce dossier puis attendre la publication GitHub Pages avant de les sélectionner. La liste nécessite l’accès à l’API GitHub : en cas de panne ou de limite de requêtes, fermer puis rouvrir le choix pour réessayer. Les images ajoutées au dépôt peuvent apparaître avant leur publication sur le site.
+
 ## Stocks et variantes
 
 Dans Inventaire, choisir précisément la variante lors du réapprovisionnement, par exemple **Soda — Fanta**. L’achat augmente ce stock et l’annulation de cet achat le diminue. Une vente ou un panier qui dépasse le stock disponible est refusé. Les produits « à la commande » ne sont pas limités par le stock.

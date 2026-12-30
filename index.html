@@ -509,7 +509,7 @@
       <div class="sheet large">
         <button class="fermer" onclick="fermerIcones()" aria-label="Fermer">✕</button>
         <p style="margin:0 40px 6px 0;font-weight:800;font-size:17px" id="icone-titre">Choisir une icône</p>
-        <p style="margin:0 0 14px;font-size:12px;color:var(--muet)" id="icone-aide">Si une image n'apparaît pas ici, vérifie qu'elle est bien dans le dossier icone/ à côté du fichier de l'app, puis recharge la page.</p>
+        <p style="margin:0 0 14px;font-size:12px;color:var(--muet)" id="icone-aide">Les images proviennent du dossier icone/ du dépôt GitHub. Après un ajout, attendre sa publication avant de les utiliser.</p>
         <div id="icone-grille"></div>
         <button class="btn btn-gris" style="margin-top:14px" onclick="fermerIcones(null)">Retirer l'icône (revenir à l'emoji)</button>
       </div>
@@ -658,7 +658,7 @@
       function iconeAff(p, taille) {
         var t = taille || 42;
         if (p.iconeFichier) {
-          return '<img src="icone/' + esc(p.iconeFichier) + '" alt="' + esc(p.nom) + '" style="height:' + t + 'px;max-width:' + Math.round(t * 1.3) + 'px;object-fit:contain" onerror="this.replaceWith(document.createTextNode(\'' + (p.icone || "🥤") + '\'))">';
+          return '<img src="icone/' + esc(encodeURIComponent(p.iconeFichier)) + '" alt="' + esc(p.nom) + '" style="height:' + t + 'px;max-width:' + Math.round(t * 1.3) + 'px;object-fit:contain" onerror="this.replaceWith(document.createTextNode(\'' + (p.icone || "🥤") + '\'))">';
         }
         return '<span style="font-size:' + t + 'px;line-height:1">' + p.icone + '</span>';
       }
@@ -870,7 +870,7 @@
       function imgRapport(fichier, emoji, t) {
         var e = emoji || "•";
         if (fichier) {
-          return '<img class="rp-img" src="icone/' + esc(fichier) + '" alt="" style="width:' + t + 'px;height:' + t + 'px" onerror="this.replaceWith(document.createTextNode(\'' + e + '\'))">';
+          return '<img class="rp-img" src="icone/' + esc(encodeURIComponent(fichier)) + '" alt="" style="width:' + t + 'px;height:' + t + 'px" onerror="this.replaceWith(document.createTextNode(\'' + e + '\'))">';
         }
         return '<span class="rp-emo" style="width:' + t + 'px;font-size:' + Math.round(t * 0.7) + 'px">' + e + '</span>';
       }
@@ -1257,28 +1257,37 @@
 
       // ---------- Galerie d'icônes ----------
 
-      // Liste des fichiers du dossier icone/ — mise à jour quand tu ajoutes des images :
-      // remplace simplement cette liste.
-      var FICHIERS_ICONE = [
-        "cafe.png", "chips.png", "coca.png", "complet_jambon.png", "complet_poulet.png",
-        "crepe_nutella.png", "crepe_sucre.png", "eau.png", "fanta.png", "gateau.png",
-        "ice_tea.png", "jambon_beurre.png", "jambon_emmental.png", "jus_orange.png",
-        "kit_kat.png", "mars.png", "oasis.png", "snack.png", "twix.png"
-      ];
       var iconeCible = null; // { type: "produit"|"variante", produitId, varianteId }
+      var requeteIcones = 0;
 
-      function ouvrirIcones(titre, cible, actuel) {
+      async function ouvrirIcones(titre, cible, actuel) {
         iconeCible = cible;
+        var requete = ++requeteIcones;
         document.getElementById("icone-titre").textContent = titre;
         var g = document.getElementById("icone-grille");
-        var h = "";
-        FICHIERS_ICONE.forEach(function (f) {
-          h += '<button class="ico-btn' + (actuel === f ? " sel" : "") + '" data-fichier-ico="' + esc(f) + '">' +
-            '<img src="icone/' + esc(f) + '" alt="" onerror="this.parentElement.style.opacity=.35">' +
-            '<b>' + esc(f) + '</b></button>';
-        });
-        g.innerHTML = h;
+        g.textContent = "Chargement des images…";
         document.getElementById("icone-modal").style.display = "flex";
+        try {
+          var reponse = await fetch("https://api.github.com/repos/andromedus-studio/buvette-club/git/trees/main?recursive=1", { cache: "no-cache" });
+          if (!reponse.ok) throw new Error("GitHub HTTP " + reponse.status);
+          var donnees = await reponse.json();
+          if (donnees.truncated || !Array.isArray(donnees.tree)) throw new Error("Liste incomplète");
+          var fichiers = donnees.tree.filter(function (entree) {
+            return entree.type === "blob" && /^icone\/[^/]+\.(png|jpe?g|gif|webp|svg|avif)$/i.test(entree.path);
+          }).map(function (entree) { return entree.path.slice(6); });
+          fichiers.sort(function (a, b) { return a.localeCompare(b, "fr"); });
+          if (requete !== requeteIcones || iconeCible !== cible) return;
+          g.innerHTML = fichiers.map(function (f) {
+            return '<button class="ico-btn' + (actuel === f ? " sel" : "") + '" data-fichier-ico="' + esc(f) + '">' +
+              '<img src="icone/' + esc(encodeURIComponent(f)) + '" alt="" onerror="this.parentElement.style.opacity=.35">' +
+              '<b>' + esc(f) + '</b></button>';
+          }).join("");
+          if (!fichiers.length) g.textContent = "Aucune image trouvée dans le dossier icone/.";
+        } catch (erreur) {
+          if (requete !== requeteIcones || iconeCible !== cible) return;
+          g.textContent = "Impossible de charger la liste des images depuis GitHub. Fermez puis rouvrez le choix pour réessayer.";
+          console.warn("Liste des images indisponible :", erreur);
+        }
       }
       function fermerIcones(sansIcone) {
         if (sansIcone === null && iconeCible) {
@@ -1356,7 +1365,7 @@
           var h = "";
           p.variantes.forEach(function (v) {
             var vIco = v.iconeFichier
-              ? '<img src="icone/' + esc(v.iconeFichier) + '" alt="" style="height:38px;max-width:44px;object-fit:contain" onerror="this.remove()">'
+              ? '<img src="icone/' + esc(encodeURIComponent(v.iconeFichier)) + '" alt="" style="height:38px;max-width:44px;object-fit:contain" onerror="this.remove()">'
               : '<span style="font-size:28px">' + (p.icone || "🥤") + '</span>';
             h += '<button class="choix-var" data-variante="' + v.id + '"' + (suitStock(p) && v.stock <= 0 ? " disabled" : "") + '>' +
               '<span class="vico">' + vIco + '</span>' +
