@@ -29,7 +29,9 @@ Le choix d’images charge à chaque ouverture la liste du dossier `icone/` de l
 
 ## Stocks et variantes
 
-Dans Inventaire, choisir précisément la variante lors du réapprovisionnement, par exemple **Soda — Fanta**. L’achat augmente ce stock et l’annulation de cet achat le diminue. Une vente ou un panier qui dépasse le stock disponible est refusé. Les produits « à la commande » ne sont pas limités par le stock.
+Dans Inventaire, choisir précisément la variante lors du réapprovisionnement, par exemple **Soda — Fanta**. La quantité doit être un entier positif ; une date future est refusée pour les achats et les dépenses. Une date laissée vide correspond au jour courant. L’achat augmente le stock sans enregistrer de dépense ; l’annulation de cet achat le diminue.
+
+Pour un produit absent, choisir **Créer un produit**, puis indiquer son nom, son prix de vente et la quantité à ajouter. Cette création est réservée à l’administrateur ou au mode local. Pour un produit « à la commande », choisir **Passer en stock suivi** pour suivre le produit entier et ajouter la quantité, ou **Laisser à la commande** pour annuler ce réapprovisionnement sans rien modifier. Les stocks déjà enregistrés, y compris ceux des autres variantes, sont conservés et deviennent visibles lors du passage en stock suivi. Une vente ou un panier qui dépasse le stock suivi est refusé.
 
 ## Synchronisation et file d’attente
 
