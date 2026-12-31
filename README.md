@@ -72,7 +72,7 @@ Les exports contiennent les adresses des vendeurs lorsqu’elles sont enregistr�
 - [PR #3](https://github.com/andromedus-studio/buvette-club/pull/3) : clarification du message des opérations à vérifier.
 - [PR #4](https://github.com/andromedus-studio/buvette-club/pull/4) : création de produits et choix du suivi des stocks, validation des quantités et dates.
 - [PR #5](https://github.com/andromedus-studio/buvette-club/pull/5) : validation des produits et variantes, confirmation des suppressions et améliorations mobiles.
-- Rapport en cours et rapports archivés : le best-seller classe les produits par nombre d’articles vendus ; les offres restent détaillées dans le rapport. Sur petit écran, les cartes de synthèse passent sur une colonne.
+- [PR #6](https://github.com/andromedus-studio/buvette-club/pull/6) : rapport en cours et rapports archivés : le best-seller classe les produits par nombre d’articles vendus ; les offres restent détaillées dans le rapport. Sur petit écran, les cartes de synthèse passent sur une colonne.
 
 La fusion ne signifie pas que le site ou les règles Firestore ont été déployés.
 
