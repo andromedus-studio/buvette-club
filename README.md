@@ -1,6 +1,6 @@
 # Buvette Club — Fianchetto du Roi
 
-**Version 2.3.0 préparée, non publiée** · Voir [CHANGELOG.md](CHANGELOG.md).
+**Version 2.3.0 déployée sur [GitHub Pages](https://andromedus-studio.github.io/buvette-club/)** · Aucune release GitHub créée pour cette version · Voir [CHANGELOG.md](CHANGELOG.md).
 
 Application web pour les ventes en espèces de la buvette du club : catalogue, variantes, stocks, achats, dépenses, bilan et rapports imprimables.
 
@@ -82,7 +82,7 @@ Les exports contiennent les adresses des vendeurs lorsqu’elles sont enregistr�
 - [PR #7](https://github.com/andromedus-studio/buvette-club/pull/7) : préparation de la version 2.3.0 et mise à jour du changelog.
 - [PR #8](https://github.com/andromedus-studio/buvette-club/pull/8) : actualisation du README et des instructions de vérification.
 
-La fusion ne signifie pas que le site ou les règles Firestore ont été déployés.
+Les modifications fusionnées dans `main` sont publiées automatiquement sur GitHub Pages après un déploiement réussi. Les règles Firestore sont déployées séparément.
 
 ## Vérification
 
@@ -106,4 +106,4 @@ Les essais historiques sur émulateur et navigateur ont couvert certains échang
 
 ## Publication
 
-Publier les fichiers de l’application et le dossier `icone/` ensemble. Avant exploitation, suivre [FIREBASE.md](FIREBASE.md), vérifier les règles et la configuration propres à l’environnement, puis tester la connexion Google et les comptes autorisés. La fusion d’une PR ne déploie pas les règles Firestore.
+GitHub Pages publie automatiquement les fichiers de la branche `main`, y compris le dossier `icone/`. Vérifier que le déploiement a réussi. Avant exploitation, suivre [FIREBASE.md](FIREBASE.md), vérifier les règles et la configuration propres à l’environnement, puis tester la connexion Google et les comptes autorisés. La fusion d’une PR ne déploie pas les règles Firestore.
