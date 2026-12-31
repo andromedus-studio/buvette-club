@@ -65,21 +65,16 @@ Dans **Admin → Sauvegarde** :
 
 Les exports contiennent les adresses des vendeurs lorsqu’elles sont enregistrées ; les conserver dans un emplacement approprié.
 
-## Dernières modifications — 6 décembre 2026
+## Évolutions du dépôt
 
-- Ajout du fond initial et du montant d’espèces attendu.
-- Vente directe et commande enregistrées immédiatement, sans écran de calcul de monnaie.
-- Clôture avec comptage réel, justification des écarts et archivage du contrôle dans le rapport imprimable.
-- Ventes simultanées par transactions Firestore ciblées ; relance automatique des conflits techniques sans refus général de la vente.
-- File d’attente persistante sans blocage de l’écran, reprise à la reconnexion/rechargement, isolation par compte et protection contre les doublons.
-- Écoutes en temps réel pour actualiser toutes les sessions connectées.
-- Règles Firestore, guide de configuration et reprise explicite des anciennes données.
-- Conservation des refus métier pour vérification et contrôle des clôtures concurrentes.
-- Réapprovisionnement par variante et contrôle du stock avant validation des ventes et paniers.
-- Stockage de la caisse et du fond en centimes entiers côté Firestore, incréments atomiques et saisies de caisse contrôlées.
-- Export JSON, restauration avec confirmation et export CSV protégé contre les formules de tableur.
-- Identification du vendeur sur les nouveaux mouvements synchronisés.
-- Ajout des tests de logique `test-caisse.cjs` et de ce README.
+- [PR #1](https://github.com/andromedus-studio/buvette-club/pull/1) : chargement dynamique des images du catalogue.
+- [PR #2](https://github.com/andromedus-studio/buvette-club/pull/2) : correction des conflits d’ordre du catalogue.
+- [PR #3](https://github.com/andromedus-studio/buvette-club/pull/3) : clarification du message des opérations à vérifier.
+- [PR #4](https://github.com/andromedus-studio/buvette-club/pull/4) : création de produits et choix du suivi des stocks, validation des quantités et dates.
+- [PR #5](https://github.com/andromedus-studio/buvette-club/pull/5) : validation des produits et variantes, confirmation des suppressions et améliorations mobiles.
+- [PR #6](https://github.com/andromedus-studio/buvette-club/pull/6) : rapport en cours et rapports archivés : le best-seller classe les produits par nombre d’articles vendus ; les offres restent détaillées dans le rapport. Sur petit écran, les cartes de synthèse passent sur une colonne.
+
+La fusion ne signifie pas que le site ou les règles Firestore ont été déployés.
 
 ## Vérification
 
@@ -98,13 +93,9 @@ Les tests de logique couvrent la caisse, les variantes, les écarts, la file hor
 
 Le test Firebase utilise le véritable SDK avec l’émulateur et les règles fournies : deux vendeurs simultanés, actualisation des deux sessions, reprise de file, idempotence, dernière unité de stock et restrictions d’accès. Ces tests ont réussi. Deux sessions de navigateur ont aussi été contrôlées contre l’émulateur : vente avec monnaie à rendre, propagation sans rechargement, file hors connexion, rechargement et confirmation unique. Les deux sessions retrouvaient 26 mouvements, une caisse de 13 € et un stock de 17 cafés. Aucun résultat de test ne remplace un essai du domaine et de la connexion Google de production.
 
-## Publication de cette version
+## Publication
 
-Ce répertoire est une copie de publication **2.2.0**. Il ne contient ni dépôt Git, ni dépendances installées, ni journaux de test, ni données locales de caisse.
-
-Pour un envoi par l’interface GitHub, déposer les fichiers et le dossier `icone/` à la racine du dépôt, sans le dossier parent `buvette-club-v2.2.0`. Aucun envoi distant ni tag Git n’a été créé pendant la préparation.
-
-Avant exploitation : installer les règles fournies, publier tous les fichiers, activer explicitement la reprise selon [FIREBASE.md](FIREBASE.md), puis vérifier la connexion Google et deux comptes autorisés sur le domaine de production.
+Publier les fichiers de l’application et le dossier `icone/` ensemble. Avant exploitation, suivre [FIREBASE.md](FIREBASE.md), vérifier les règles et la configuration propres à l’environnement, puis tester la connexion Google et les comptes autorisés. La fusion d’une PR ne déploie pas les règles Firestore.
 
 ## Modifications locales - 10 décembre 2026
 
