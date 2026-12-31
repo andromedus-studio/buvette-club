@@ -171,7 +171,6 @@ function pomperFile() {
         if(epoch!==generationSync)return;
         if(err.business || ['permission-denied','unauthenticated','invalid-argument'].includes(err.code)) {
           item.statut='erreur';item.erreur=err.message;persisterItem(item);
-          messageSync='Une opération nécessite une vérification.';
           flashInitial('Opération non confirmée : '+err.message);
         } else {
           messageSync='Connexion interrompue : les opérations restent dans la file.';
@@ -210,7 +209,7 @@ majStatutSync=function() {
   statutInitial();var el=document.getElementById('statut-sync');if(!el)return;
   var pending=fileOperations.filter(x=>x.statut!=='erreur').length, errors=fileOperations.filter(x=>x.statut==='erreur').length;
   var label=fb.local?'Mode local — cet appareil uniquement':!fb.user?'Connexion requise':!syncPrete?'Connexion à la caisse…':!navigator.onLine?'Hors connexion':pending?'Envoi en cours':'Caisse à jour';
-  el.textContent=label+(pending?' · '+pending+' en attente':'')+(errors?' · '+errors+' à vérifier':'')+(messageSync?' · '+messageSync:'');
+  el.textContent=label+(pending?' · '+pending+' en attente':'')+(errors?' · '+errors+' à vérifier · Une opération nécessite une vérification.':'')+(messageSync?' · '+messageSync:'');
 };
 function peutCloturer() {
   if(fb.local)return true;
