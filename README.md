@@ -1,6 +1,6 @@
 # Buvette Club — Fianchetto du Roi
 
-**Version 2.2.0 — 11 décembre 2026** · Voir [CHANGELOG.md](CHANGELOG.md).
+**Version 2.3.0 — 11 décembre 2026** · Voir [CHANGELOG.md](CHANGELOG.md).
 
 Application web pour les ventes en espèces de la buvette du club : catalogue, variantes, stocks, achats, dépenses, bilan et rapports imprimables.
 
@@ -73,6 +73,7 @@ Les exports contiennent les adresses des vendeurs lorsqu’elles sont enregistr�
 - [PR #4](https://github.com/andromedus-studio/buvette-club/pull/4) : création de produits et choix du suivi des stocks, validation des quantités et dates.
 - [PR #5](https://github.com/andromedus-studio/buvette-club/pull/5) : validation des produits et variantes, confirmation des suppressions et améliorations mobiles.
 - [PR #6](https://github.com/andromedus-studio/buvette-club/pull/6) : rapport en cours et rapports archivés : le best-seller classe les produits par nombre d’articles vendus ; les offres restent détaillées dans le rapport. Sur petit écran, les cartes de synthèse passent sur une colonne.
+- [PR #7](https://github.com/andromedus-studio/buvette-club/pull/7) : préparation de la version 2.3.0 et mise à jour du changelog.
 
 La fusion ne signifie pas que le site ou les règles Firestore ont été déployés.
 
