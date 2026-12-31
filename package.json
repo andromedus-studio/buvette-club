@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.2.0",
   "scripts": {
-    "test": "node test-caisse.cjs && node test-sync.cjs && node test-paiements.cjs && node test-ruptures.cjs && node test-rapport.cjs && node test-ordre.cjs && node test-inventaire.cjs",
+    "test": "node test-caisse.cjs && node test-sync.cjs && node test-paiements.cjs && node test-ruptures.cjs && node test-rapport.cjs && node test-ordre.cjs && node test-inventaire.cjs && node test-produits.cjs",
     "test:firebase": "node test-emulateur.cjs"
   },
   "devDependencies": {
