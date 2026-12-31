@@ -29,6 +29,10 @@ Le choix d’images charge à chaque ouverture la liste du dossier `icone/` de l
 
 ## Stocks et variantes
 
+Dans Produits, un prix doit être positif ou nul avec au plus deux décimales ; un stock doit être un entier positif ou nul. Les champs vides ou invalides sont refusés. Lors de l'ajout de la première variante, le prix et le stock du produit lui sont transférés. Les variantes suivantes commencent avec un stock nul : répartir les quantités selon les articles réellement disponibles.
+
+La suppression d'une variante demande confirmation. Si c'est la dernière, son prix et son stock sont conservés sur le produit redevenu simple ; sinon, son stock est retiré et doit être réparti au préalable si nécessaire.
+
 Dans Inventaire, choisir précisément la variante lors du réapprovisionnement, par exemple **Soda — Fanta**. La quantité doit être un entier positif ; une date future est refusée pour les achats et les dépenses. Une date laissée vide correspond au jour courant. L’achat augmente le stock sans enregistrer de dépense ; l’annulation de cet achat le diminue.
 
 Pour un produit absent, choisir **Créer un produit**, puis indiquer son nom, son prix de vente et la quantité à ajouter. Cette création est réservée à l’administrateur ou au mode local. Pour un produit « à la commande », choisir **Passer en stock suivi** pour suivre le produit entier et ajouter la quantité, ou **Laisser à la commande** pour annuler ce réapprovisionnement sans rien modifier. Les stocks déjà enregistrés, y compris ceux des autres variantes, sont conservés et deviennent visibles lors du passage en stock suivi. Une vente ou un panier qui dépasse le stock suivi est refusé.

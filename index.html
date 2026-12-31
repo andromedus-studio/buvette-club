@@ -271,12 +271,12 @@
         nav {
           position: fixed; top: auto; bottom: 0; left: 0; right: 0;
           background: rgba(255,255,255,.95); border-top: 1px solid var(--bord); border-bottom: none;
-          padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); justify-content: flex-start; gap: 2px; overflow-x: auto;
+          padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; overflow-x: visible;
         }
-        nav button { flex-direction: column; gap: 3px; padding: 7px 4px; font-size: 10px; letter-spacing: 0; flex: 1 0 62px; border-radius: 14px; }
+        nav button { flex-direction: column; gap: 3px; padding: 7px 4px; font-size: 10px; letter-spacing: 0; min-width: 0; border-radius: 14px; }
         nav button svg { width: 22px; height: 22px; }
-        main { padding-bottom: 100px; }
-        #toast { bottom: 90px; }
+        main { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+        #toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
         header { padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); gap: 10px; }
         .marque .logo { height: 40px; }
         .marque h1 { font-size: 16px; letter-spacing: 2px; }
@@ -1590,7 +1590,7 @@
             '<label>Emoji<input type="text" id="ad-icone" value="🥤" style="text-align:center;font-size:18px"></label></div>' +
             '<label style="margin-top:10px">Fichier d\'icône (optionnel)<input type="text" id="ad-fichier" placeholder="cafe.png"></label>' +
             '<div class="deux" style="margin-top:10px">' +
-            '<label>Prix de vente (€)<input type="number" id="ad-prix" min="0" step="0.05" value="1"></label>' +
+            '<label>Prix de vente (€)<input type="number" id="ad-prix" min="0" step="0.01" value="1"></label>' +
             '<label>Stock initial<input type="number" id="ad-stock" min="0" value="0"></label></div>' +
             '<button class="btn btn-noir" style="margin-top:12px" data-act="ajouter-produit">Ajouter le produit</button></div>';
 
@@ -1610,7 +1610,7 @@
                 html += '<div class="var">' +
                   '<input type="text" class="var-nom" value="' + esc(v.nom) + '" data-vnom="' + cle + '" aria-label="Nom de la variante">' +
                   '<div class="var-ligne' + (pr.sansStock ? ' sans' : '') + '">' +
-                  '<label>Prix (€)<input type="number" min="0" step="0.05" value="' + v.prix + '" data-vprix="' + cle + '"></label>' +
+                  '<label>Prix (€)<input type="number" min="0" step="0.01" value="' + v.prix + '" data-vprix="' + cle + '"></label>' +
                   (pr.sansStock ? '' : '<label>Stock<input type="number" min="0" value="' + v.stock + '" data-vstock="' + cle + '"></label>') +
                   '<button class="tag tag-neutre" data-choisir-vico="' + cle + '" aria-label="Icône">🖼️</button>' +
                   '<button class="tag tag-supp" data-vsupp="' + cle + '" aria-label="Supprimer la variante">✕</button></div></div>';
@@ -1618,7 +1618,7 @@
               html += '</div>';
             } else {
               html += '<div class="champs2">' +
-                '<label>Prix (€)<input type="number" min="0" step="0.05" value="' + pr.prix + '" data-prix="' + pr.id + '"></label>' +
+                '<label>Prix (€)<input type="number" min="0" step="0.01" value="' + pr.prix + '" data-prix="' + pr.id + '"></label>' +
                 (pr.sansStock ? '' : '<label>Stock<input type="number" min="0" value="' + pr.stock + '" data-stock="' + pr.id + '"></label>') + '</div>';
             }
             html += '<div class="prod-pied">' +
@@ -1758,7 +1758,9 @@
           if (pa) {
             var nouveauNom = "Variante " + (((pa.variantes || []).length) + 1);
             pa.variantes = pa.variantes || [];
-            pa.variantes.push({ id: nouvelId(), nom: nouveauNom, prix: pa.prix, stock: 0 });
+            var premierStock = pa.variantes.length ? 0 : pa.stock;
+            if (!pa.variantes.length) pa.stock = 0;
+            pa.variantes.push({ id: nouvelId(), nom: nouveauNom, prix: pa.prix, stock: premierStock });
             sauver(); rendre();
           }
           return;
@@ -1766,9 +1768,18 @@
         if (el.dataset.vsupp) {
           var ids = el.dataset.vsupp.split("|");
           var pv = etat.produits.find(function (x) { return x.id === ids[0]; });
-          if (pv && pv.variantes) {
-            pv.variantes = pv.variantes.filter(function (v) { return v.id !== ids[1]; });
-            sauver(); rendre();
+          var varianteSupp = pv && pv.variantes && pv.variantes.find(function (v) { return v.id === ids[1]; });
+          if (varianteSupp) {
+            var dernier = pv.variantes.length === 1, stockSupp = varianteSupp.stock, prixSupp = varianteSupp.prix;
+            var precision = dernier ? " Son prix et son stock seront conservés sur le produit simple." : " Son stock (" + stockSupp + ") sera retiré : répartissez-le avant si nécessaire.";
+            demanderConfirmation("Supprimer la variante « " + varianteSupp.nom + " » ?" + precision, function () {
+              var courant = etat.produits.find(function (x) { return x.id === ids[0]; });
+              var variante = courant && courant.variantes && courant.variantes.find(function (v) { return v.id === ids[1]; });
+              if (!variante || (courant.variantes.length === 1) !== dernier || variante.stock !== stockSupp || variante.prix !== prixSupp) { flash("La variante a changé : vérifiez puis recommencez."); return; }
+              if (dernier) { courant.stock = variante.stock; courant.prix = variante.prix; }
+              courant.variantes = courant.variantes.filter(function (v) { return v.id !== ids[1]; });
+              if (sauver() === false) return; rendre();
+            });
           }
           return;
         }
@@ -1854,10 +1865,12 @@
           var nom = (document.getElementById("ad-nom").value || "").trim();
           var icone = document.getElementById("ad-icone").value || "🥤";
           var fichier = (document.getElementById("ad-fichier").value || "").trim() || null;
-          var prix = parseFloat(document.getElementById("ad-prix").value) || 0;
-          var stock = parseInt(document.getElementById("ad-stock").value) || 0;
+          var champPrix = document.getElementById("ad-prix"), champStock = document.getElementById("ad-stock");
+          var prix = nombreCatalogue(champPrix.value, false), stock = nombreCatalogue(champStock.value, true);
           if (!nom) { flash("⚠️ Donne un nom au produit"); return; }
-          etat.produits.push({ id: nouvelId(), nom: nom, icone: icone, iconeFichier: fichier, prix: Math.max(0, prix), stock: Math.max(0, stock), actif: true, variantes: [] });
+          if (prix === null) { flash("⚠️ Indique un prix positif ou nul, avec au plus deux décimales"); champPrix.focus(); return; }
+          if (stock === null) { flash("⚠️ Indique un stock entier positif ou nul"); champStock.focus(); return; }
+          etat.produits.push({ id: nouvelId(), nom: nom, icone: icone, iconeFichier: fichier, prix: prix, stock: stock, actif: true, variantes: [] });
           if (sauver() === false) return; flash(nom + " ajouté ✅"); rendre();
         }
         if (act === "reset-catalogue") {
@@ -1886,17 +1899,36 @@
         }
       });
 
+      function nombreCatalogue(valeur, entier) {
+        if (valeur === "") return null;
+        var n = Number(valeur);
+        if (!Number.isFinite(n) || n < 0) return null;
+        if (entier) return Number.isSafeInteger(n) ? n : null;
+        var cent = n * 100;
+        return Number.isSafeInteger(Math.round(cent)) && Math.abs(cent - Math.round(cent)) < 1e-8 ? n : null;
+      }
+      function modifierNombreCatalogue(champ, objet, propriete, entier) {
+        var n = nombreCatalogue(champ.value, entier);
+        if (n === null) {
+          champ.value = objet[propriete];
+          flash(entier ? "⚠️ Indique un stock entier positif ou nul" : "⚠️ Indique un prix positif ou nul, avec au plus deux décimales");
+          return false;
+        }
+        objet[propriete] = n;
+        return true;
+      }
+
       document.getElementById("main").addEventListener("change", function (e) {
         var t = e.target;
         if (t.id === "sel-achat") { achatSel = t.value; rendre(); }
         if (t.dataset.accesRole) { changerRole(t.dataset.accesRole, t.value); }
         if (t.dataset.prix) {
           var p = etat.produits.find(function (x) { return x.id === t.dataset.prix; });
-          if (p) { p.prix = Math.max(0, parseFloat(t.value) || 0); sauver(); }
+          if (p && modifierNombreCatalogue(t, p, "prix", false)) sauver();
         }
         if (t.dataset.stock) {
           var pr2 = etat.produits.find(function (x) { return x.id === t.dataset.stock; });
-          if (pr2) { pr2.stock = Math.max(0, parseInt(t.value) || 0); sauver(); }
+          if (pr2 && modifierNombreCatalogue(t, pr2, "stock", true)) sauver();
         }
         if (t.dataset.vnom || t.dataset.vprix || t.dataset.vstock) {
           var ids = (t.dataset.vnom || t.dataset.vprix || t.dataset.vstock).split("|");
@@ -1904,8 +1936,8 @@
           var varr = prod && prod.variantes ? prod.variantes.find(function (v) { return v.id === ids[1]; }) : null;
           if (varr) {
             if (t.dataset.vnom) varr.nom = t.value.trim() || varr.nom;
-            if (t.dataset.vprix) varr.prix = Math.max(0, parseFloat(t.value) || 0);
-            if (t.dataset.vstock) varr.stock = Math.max(0, parseInt(t.value) || 0);
+            if (t.dataset.vprix && !modifierNombreCatalogue(t, varr, "prix", false)) return;
+            if (t.dataset.vstock && !modifierNombreCatalogue(t, varr, "stock", true)) return;
             sauver();
           }
         }

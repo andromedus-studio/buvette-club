@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Produits : refus des prix et stocks vides ou invalides, confirmation avant suppression d'une variante et conservation du prix et du stock lors du passage entre produit simple et première ou dernière variante.
+- Navigation mobile : affichage des onglets sur deux lignes pour éviter le défilement horizontal sur petit écran.
 - Suppression des produits et variantes : ne plus refuser l'opération lorsque seul leur ordre interne diffère ; les autres modifications restent contrôlées.
 - Ajout d'une correction manuelle des positions du catalogue pour les administrateurs, avec contrôle des modifications concurrentes. Voir [ORDRE-CATALOGUE.md](ORDRE-CATALOGUE.md).
 
