@@ -1,0 +1,51 @@
+# Audit de l’onglet Inventaire — 31 décembre 2026
+
+## Périmètre et conditions
+
+Usage normal et honnête : consultation du stock, réapprovisionnement, dépense et incidence d'une vente. Essais dans Chromium sur une copie locale de l'application et une copie de la sauvegarde JSON fournie, restaurée par l'interface. Les scripts de connexion Firebase ont été désactivés uniquement dans la copie ; accès par fichier local et mode local. Aucune donnée ni configuration du projet partagé n'a été modifiée. Les quantités ci-dessous décrivent uniquement la copie d'essai, pas nécessairement le stock actuel.
+
+L'ouverture initiale par serveur local a échoué ; le parcours a été poursuivi par fichier local. Ce mode ne vérifie pas la synchronisation, les droits réels des comptes, la connexion Google ou la production. L'accès au serveur distant et ses règles ne font pas partie des corrections demandées. Aucun code de l'application n'a été corrigé durant cet audit.
+
+## Résultats
+
+| Parcours | Résultat observé | Statut |
+| --- | --- | --- |
+| Vue initiale et alertes | Après restauration : 4 articles épuisés, aucun stock bas et 10 disponibles ; les produits à la commande sont exclus des compteurs. Variantes présentées séparément et produits épuisés classés avant les disponibles. | Vérifié en local. |
+| Réapprovisionner un produit épuisé | Café de 0 à 3 : badge « Stock bas », compteurs 3 épuisés et 1 stock bas ; mouvement d'achat enregistré. | Vérifié en local. |
+| Réapprovisionner une variante | Ajout de 2 unités à une variante : son stock augmente de 16 à 18, les autres variantes restent inchangées ; mouvement associé à la variante. | Vérifié en local. |
+| Quantités invalides | Avec quantité 0, « Ajouter au stock » enregistre une unité et augmente le stock de 3 à 4. Une quantité de −2 produit également un achat d'une unité ; 2,5 produit un achat de 2 unités. Aucun avertissement. | Anomalie à corriger : refuser les quantités invalides au lieu de les remplacer ou de les tronquer silencieusement. |
+| Article à la commande | L'article figure dans la liste de réapprovisionnement ; après ajout de 2, un mouvement d'achat est créé et le message affirme que 2 unités ont été ajoutées au stock, alors que cet article n'a pas de stock suivi. | Anomalie d'interface à examiner : éviter ce message et clarifier ou empêcher cette action. |
+| Vente et rechargement | Une vente de café diminue son stock de 8 à 7 et affiche « 1 sorti » ; le stock est conservé après rechargement en mode local. | Vérifié en local. |
+| Dépense libre | Une dépense fictive par carte de 2,50 € apparaît comme mouvement et laisse les espèces inchangées ; une dépense fictive en espèces de 1 € diminue la caisse de 1 €. Un libellé vide ou un montant nul est refusé avec un message. L'annulation depuis Bilan d'une dépense de 2,50 € rétablit la caisse en espèces ; celle d'une dépense par carte laisse la caisse inchangée. | Vérifié en local ; tous les montants possibles ne sont pas couverts. |
+| Annulation d'un achat | Après deux achats fictifs d'une unité, annulation de l'un depuis le Bilan : stock de 2 à 1 et seul l'autre mouvement reste présent. Pour une variante, ajout puis annulation de 2 unités : stock 16 → 18 → 16, autres variantes inchangées. | Vérifié en local. |
+| Dates | Une date passée affectée au champ de l'achat est conservée dans son mouvement. Une date future, bien que signalée hors limite par le champ, a été enregistrée pour un achat puis pour une dépense. Une date d'achat vidée est remplacée par la date actuelle. Les dates ont été affectées par script au champ, puis les boutons ont été actionnés dans l'interface. | Anomalie à corriger : les boutons acceptent une date future malgré la limite affichée. La saisie manuelle et la date vide d'une dépense restent à vérifier. |
+| Mobile | À 375 × 812, vue des alertes et formulaire observés : cartes lisibles et pas de débordement horizontal du document ; un ajout de stock a été effectué. La navigation inférieure défile horizontalement et le statut local est tronqué. | Contrôle limité à Chromium et à cette largeur ; autres tailles et clavier mobile non vérifiés. |
+
+La saisie manuelle des dates, les rôles connectés, le multi-poste, les autres tailles mobiles et la synchronisation restent à vérifier, sous réserve des essais complémentaires ci-dessous. Les constats ci-dessus ne constituent pas une validation complète de l'onglet. La session isolée a été fermée ; aucun correctif n'a été appliqué.
+
+## Complément du 31 décembre 2026
+
+- Dans une nouvelle session Chromium isolée, sur la copie locale de l’application sans Firebase et après restauration d’une copie du JSON, effacement au clavier du jour dans la date d’une dépense fictive : l’enregistrement est accepté et le mouvement apparaît dans le Bilan à la date du jour. Une tentative de modifier l’année au clavier n’a pas changé la valeur du champ : la saisie manuelle d’une date complète passée ou future n’est donc pas vérifiée. La session a été fermée.
+- Un émulateur Firestore `demo-buvette` distinct a été lancé sur le port local 8085, vérifié libre, avec une copie des règles et des fichiers de test. Le test existant `test-emulateur.cjs` a réussi : il couvre notamment un achat et une dépense par carte, puis leurs annulations, par un administrateur fictif ; il teste également la propagation de ventes entre deux clients simulés. Son jeu de données est fictif et distinct de la sauvegarde. Les refus d’accès attendus apparaissent dans le journal. Ce résultat ne vérifie pas les achats ou dépenses entre deux navigateurs, ni les droits Inventaire de chaque rôle connecté.
+- Le même test signale qu’un vendeur peut augmenter directement la caisse sans mouvement : constat de sécurité issu du test automatisé, à examiner séparément ; aucune correction effectuée. Les comptes Google et les règles de production ne sont pas testés. Aucun accès au Firestore distant n’a été réalisé. L’émulateur a été arrêté après le test.
+
+À ce stade restaient ouverts la saisie complète des dates au clavier, les rôles connectés fictifs et la synchronisation Inventaire entre postes sur une copie de la sauvegarde ; voir les essais complémentaires ci-dessous.
+## Essais complémentaires : rôles, dates et postes
+
+- Environnement : nouvelle copie de l’application adaptée pour des identités fictives, sauvegarde JSON copiée dans un émulateur Firestore local `demo-inventaire-codex` avec les règles du dépôt. Ports locaux vérifiés libres avant lancement ; un serveur antérieur sur un autre port a été conservé. Quatre sessions Chromium isolées ; pas de connexion Google ni de Firestore distant. Le module de synchronisation utilisé est celui du projet audité. Les navigateurs et les services de cet essai ont été arrêtés.
+- Rôles : le vendeur fictif arrive sur Vente sans navigation Inventaire ; le responsable et l’administrateur fictifs voient Inventaire et ont chacun effectué un réapprovisionnement confirmé. Le responsable a aussi enregistré des dépenses. Les rôles et jetons sont simulés : cela ne valide ni la connexion réelle ni tous les refus serveur ou toutes les actions par rôle.
+- Synchronisation : depuis un responsable, ajout de 3 cafés sur le stock initial de 0 ; le vendeur sur un autre navigateur voit 3 disponibles et le second responsable voit le mouvement de 3 dans son Bilan. Un administrateur ajoute ensuite une unité et le vendeur voit 4 disponibles. Une dépense fictive par carte de 2,50 € apparaît au Bilan du second responsable. Des clics répétés pendant l’essai ont créé deux dépenses identiques dans la seule copie : ce test ne démontre pas l’unicité d’une action répétée. Pas de test simultané ni de coupure réseau pour ces achats et dépenses.
+- Dates : au clavier, sélection des segments et saisie d’une dépense au 30 décembre 2026 ; le second poste voit le mouvement à cette date. Une autre dépense saisie au 1er janvier 2027, date future par rapport au jour du test, est acceptée et apparaît à cette date sur le second poste. L’anomalie d’acceptation d’une date future est donc confirmée par saisie manuelle pour une dépense ; la saisie manuelle de la date d’un achat n’a pas été répétée.
+
+Les parcours demandés sont couverts dans ces limites ; ils ne constituent pas une validation complète des rôles, de la production ou de toutes les situations réseau. Aucun correctif n’a été appliqué.
+
+## Corrections locales demandées
+
+- Les quantités de réapprovisionnement doivent être des entiers strictement positifs. Les dates futures ou incomplètes sont refusées pour un achat ou une dépense ; une date entièrement vide conserve le comportement « aujourd’hui ».
+- Un produit absent peut être créé depuis Inventaire avec son nom, son prix de vente et la quantité à ajouter. En mode connecté, l’option est réservée à l’administrateur. Une dépense reste une opération séparée.
+- Réapprovisionner un article à la commande ouvre une confirmation intégrée : accepter passe tout le produit en stock suivi et ajoute la quantité à la variante choisie. Les stocks précédemment mémorisés, notamment ceux des autres variantes, sont conservés. Refuser ne modifie rien. L’annulation ultérieure de l’achat retire la quantité, mais ne remet pas automatiquement le produit à la commande.
+- Le statut en haut de page peut désormais passer à la ligne sur mobile.
+
+Vérifications : tests automatisés locaux de quantité, date, création, confirmation et refus ; parcours Chromium en mode local sur copie (création, confirmation, date future et quantité nulle) et affichage observé à 375 × 812. La saisie automatique d’une date par l’outil navigateur avait laissé le champ vide ; une saisie au clavier a confirmé le refus de la date future. Aucun déploiement ni modification de données existantes. La validation en environnement connecté n’a pas été effectuée. Les vérifications et changements concernant le service distant sont exclus de la demande actuelle ; les constats historiques ci-dessus restent documentés comme résultats des essais précédents.
+
+Les boutons de confirmation indiquent désormais « Laisser à la commande » et « Passer en stock suivi ». Le premier annule le réapprovisionnement sans changement ; le second applique l’ajout. Le test automatisé local vérifie les deux choix et le retour aux libellés habituels pour les autres confirmations. Cet ajustement n’a pas fait l’objet d’un nouveau contrôle visuel.

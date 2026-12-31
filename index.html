@@ -282,7 +282,7 @@
         .marque h1 { font-size: 16px; letter-spacing: 2px; }
         .marque .sous { font-size: 11px; }
         #zone-compte { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
-        #statut-sync { margin: 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        #statut-sync { margin: 0; font-size: 11px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
         .btn-compte { padding: 7px 14px; flex-shrink: 0; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         main { padding: 14px 12px 100px; }
         .admin-liste { grid-template-columns: 1fr; }
@@ -620,6 +620,10 @@
       function dateDepuisChamp(v) {
         if (!v || v === aujourdhui()) return new Date().toISOString();
         return new Date(v + "T12:00:00").toISOString();
+      }
+      function dateSaisieValide(champ) {
+        if (champ.validity && (champ.validity.badInput || champ.validity.rangeOverflow)) return false;
+        return !champ.value || champ.value <= aujourdhui();
       }
       function periodeTxt(mvs) {
         if (!mvs || mvs.length === 0) return "";
@@ -1334,9 +1338,11 @@
       // ---------- Confirmation ----------
 
       var confirmCb = null;
-      function demanderConfirmation(msg, cb) {
+      function demanderConfirmation(msg, cb, libelleNon, libelleOui) {
         confirmCb = cb;
         document.getElementById("confirm-msg").textContent = msg;
+        document.getElementById("confirm-non").textContent = libelleNon || "Non";
+        document.getElementById("confirm-oui").textContent = libelleOui || "Oui";
         document.getElementById("confirm-modal").style.display = "flex";
       }
       function fermerConfirm() {
@@ -1552,6 +1558,7 @@
 
           html += '<h2>Enregistrer un achat (réapprovisionnement)</h2><div class="panel">';
           html += '<label>Produit<select id="sel-achat"><option value="">— Choisir un produit —</option>';
+          if (peut("admin")) html += '<option value="__nouveau__"' + (achatSel === "__nouveau__" ? ' selected' : '') + '>+ Créer un produit</option>';
           etat.produits.forEach(function (pr) {
             (pr.variantes.length ? pr.variantes : [null]).forEach(function(v) {
               var key = pr.id + (v ? "|" + v.id : "");
@@ -1560,6 +1567,8 @@
           });
           html += '</select></label>';
           if (achatSel) {
+            if (achatSel === "__nouveau__") html += '<label style="margin-top:10px">Nom du nouveau produit<input type="text" id="achat-nom" maxlength="120"></label>' +
+              '<label style="margin-top:10px">Prix de vente (€)<input type="number" id="achat-prix" min="0" step="0.01" placeholder="0,00"></label>';
             html += '<label style="margin-top:10px">Quantité achetée<input type="number" id="inp-qte" min="1" value="1"></label>' +
               '<label style="margin-top:10px">Date de l\'achat<input type="date" id="inp-date-achat" value="' + aujourdhui() + '" max="' + aujourdhui() + '"></label>';
           }
@@ -1806,14 +1815,39 @@
         if (act === "cloturer") { cloturerCaisse(); return; }
         if (act === "achat") {
           var pr = etat.produits.find(function (x) { return x.id === achatSel.split("|")[0]; });
-          var q = parseInt(document.getElementById("inp-qte").value) || 1;
+          var valeurQ = document.getElementById("inp-qte").value;
+          var q = Number(valeurQ);
           var dA = document.getElementById("inp-date-achat");
-          if (pr) enregistrerAchat(pr, Math.max(1, q), 0, dateDepuisChamp(dA ? dA.value : ""), true);
+          if (!valeurQ || !Number.isSafeInteger(q) || q < 1) { flash("⚠️ Indiquez une quantité entière supérieure à zéro"); return; }
+          if (dA && !dateSaisieValide(dA)) { flash("⚠️ Indiquez une date valide qui n'est pas future"); return; }
+          if (achatSel === "__nouveau__") {
+            if (!peut("admin")) { flash("⚠️ La création d'un produit nécessite un administrateur"); return; }
+            var nomA = (document.getElementById("achat-nom").value || "").trim();
+            var prixA = document.getElementById("achat-prix").value;
+            var prixNombre = Number(prixA);
+            if (!nomA || prixA === "" || !Number.isFinite(prixNombre) || prixNombre < 0 || !Number.isSafeInteger(Math.round(prixNombre * 100)) || Math.abs(prixNombre * 100 - Math.round(prixNombre * 100)) > 1e-8) { flash("⚠️ Indiquez un nom et un prix de vente valide"); return; }
+            if (etat.produits.some(function (p) { return p.nom.trim().toLocaleLowerCase() === nomA.toLocaleLowerCase(); })) { flash("⚠️ Ce produit existe déjà : sélectionnez-le dans la liste"); return; }
+            pr = { id: nouvelId(), nom: nomA, icone: "🥤", iconeFichier: null, prix: prixNombre, stock: 0, actif: true, variantes: [] };
+            etat.produits.push(pr);
+          }
+          if (pr && !suitStock(pr)) {
+            var idA = pr.id, cleA = achatSel, dateA = dA ? dA.value : "";
+            demanderConfirmation("« " + pr.nom + " » est à la commande. Passer en stock suivi ajoute " + q + " unité(s) et conserve les stocks déjà enregistrés, y compris ceux des autres variantes. Laisser à la commande annule ce réapprovisionnement.", function () {
+              var actuel = etat.produits.find(function (p) { return p.id === idA; });
+              if (!actuel || achatSel !== cleA || suitStock(actuel)) { flash("Le produit a changé : recommencez le réapprovisionnement"); return; }
+              actuel.sansStock = false;
+              enregistrerAchat(actuel, q, 0, dateDepuisChamp(dateA), true);
+            }, "Laisser à la commande", "Passer en stock suivi");
+            return;
+          }
+          if (pr) enregistrerAchat(pr, q, 0, dateDepuisChamp(dA ? dA.value : ""), true);
         }
         if (act === "sortie") {
           var lib = (document.getElementById("inp-libelle").value || "").trim();
           var ms = parseFloat(document.getElementById("inp-montant-sortie").value) || 0;
-          if (lib && ms > 0) enregistrerSortie(lib, ms, dateDepuisChamp(document.getElementById("inp-date-sortie").value));
+          var dS = document.getElementById("inp-date-sortie");
+          if (!dateSaisieValide(dS)) { flash("⚠️ Indiquez une date valide qui n'est pas future"); return; }
+          if (lib && ms > 0) enregistrerSortie(lib, ms, dateDepuisChamp(dS.value));
           else flash("⚠️ Indiquez un libellé et un montant");
         }
         if (act === "ajouter-produit") {
