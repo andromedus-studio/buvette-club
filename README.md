@@ -2,6 +2,8 @@
 
 **Version 2.3.0 déployée sur [GitHub Pages](https://andromedus-studio.github.io/buvette-club/)** · Aucune release GitHub créée pour cette version · Voir [CHANGELOG.md](CHANGELOG.md).
 
+**[Consulter la page des tests effectués et leurs limites](https://andromedus-studio.github.io/buvette-club/tests.html)**
+
 Application web pour les ventes en espèces de la buvette du club : catalogue, variantes, stocks, achats, dépenses, bilan et rapports imprimables.
 
 ## Démarrage
@@ -85,6 +87,8 @@ Les exports contiennent les adresses des vendeurs lorsqu’elles sont enregistr�
 Les modifications fusionnées dans `main` sont publiées automatiquement sur GitHub Pages après un déploiement réussi. Les règles Firestore sont déployées séparément.
 
 ## Vérification
+
+Consulter la [page des tests effectués](https://andromedus-studio.github.io/buvette-club/tests.html) pour les résultats documentés et leurs limites.
 
 Avec Node.js, lancer les huit suites de tests de logique :
 
