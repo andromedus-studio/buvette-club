@@ -1,6 +1,6 @@
 # Buvette Club — Fianchetto du Roi
 
-**Version 2.2.0 — 11 décembre 2026** · Voir [CHANGELOG.md](CHANGELOG.md).
+**Version 2.3.0 — 11 décembre 2026** · Voir [CHANGELOG.md](CHANGELOG.md).
 
 Application web pour les ventes en espèces de la buvette du club : catalogue, variantes, stocks, achats, dépenses, bilan et rapports imprimables.
 

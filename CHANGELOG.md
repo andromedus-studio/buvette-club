@@ -1,6 +1,12 @@
 # Historique des versions
 
-## Non publié
+## 2.3.0 — non publiée
+
+- Images des produits : chargement dynamique du catalogue d’images depuis le dépôt ([PR #1](https://github.com/andromedus-studio/buvette-club/pull/1)).
+- Synchronisation : message clarifié pour les opérations à vérifier ([PR #3](https://github.com/andromedus-studio/buvette-club/pull/3)).
+- Inventaire : création de produits, choix du suivi de stock pour les articles à la commande et validation des quantités et dates ([PR #4](https://github.com/andromedus-studio/buvette-club/pull/4)).
+- Rapport en cours et archives : classement du best-seller sur les ventes payantes ; cartes de synthèse sur une colonne à 380 px ou moins ([PR #6](https://github.com/andromedus-studio/buvette-club/pull/6)).
+- Les modifications de produits et de navigation mobile proviennent de la [PR #5](https://github.com/andromedus-studio/buvette-club/pull/5) ; les corrections d’ordre du catalogue de la [PR #2](https://github.com/andromedus-studio/buvette-club/pull/2).
 
 - Produits : refus des prix et stocks vides ou invalides, confirmation avant suppression d'une variante et conservation du prix et du stock lors du passage entre produit simple et première ou dernière variante.
 - Navigation mobile : affichage des onglets sur deux lignes pour éviter le défilement horizontal sur petit écran.
