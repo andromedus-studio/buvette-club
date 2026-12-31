@@ -399,7 +399,8 @@
         .stat { padding: 10px 5px; }
         .stat .v { font-size: 16px; }
         .card-ent .v, .card-sor .v { font-size: 19px; }
-        .rp-kpi .v { font-size: 17px; overflow-wrap: anywhere; }
+        .rp-kpis { grid-template-columns: 1fr; }
+        .rp-kpi .v { font-size: 17px; overflow-wrap: normal; }
         .sheet { padding: 20px 16px; }
       }
 
@@ -838,7 +839,7 @@
         // Top vente du jour
         var top = null;
         parProduit.forEach(function (p) {
-          var score = p.vendusPayants + p.offerts;
+          var score = p.vendusPayants;
           if (!top || score > top.score) top = { nom: p.nom, score: score, recette: p.recette };
         });
         var totalEntrees = ventes.reduce(function (s, m) { return s + m.montant; }, 0);
@@ -931,12 +932,15 @@
           '<tr class="rp-total"><td>Ventes moins dépenses totales</td><td>' + signe(buvette.resultat) + '</td></tr></tbody></table>' +
           '<p class="rp-note">Ce solde dépend des dépenses saisies sur la période. Il ne tient pas compte de la valeur du stock initial ou restant : il ne permet donc pas, à lui seul, de calculer le bénéfice ou la marge réelle. Tournoi et mouvements de caisse exclus.</p></div>';
 
-        // Best-seller
-        if (res.top && res.top.score > 0) {
-          var topP = res.parProduit.find(function (p) { return p.nom === res.top.nom; });
+        // Recalculer aussi pour les anciens rapports, dont le classement incluait les offres.
+        var topP = null;
+        res.parProduit.forEach(function (p) {
+          if (p.vendusPayants > 0 && (!topP || p.vendusPayants > topP.vendusPayants)) topP = p;
+        });
+        if (topP) {
           h += '<div class="rp-top insecable">' + (topP ? imgRapport(fichierRapportProduit(topP), topP.icone, 40) : '') +
-            '<div class="rp-top-txt"><p class="l">Best-seller</p><p class="n">' + esc(res.top.nom) + '</p></div>' +
-            '<p class="rp-top-s">' + res.top.score + ' article' + (res.top.score > 1 ? "s" : "") + ' · ' + euro(res.top.recette) + '</p></div>';
+            '<div class="rp-top-txt"><p class="l">Best-seller</p><p class="n">' + esc(topP.nom) + '</p></div>' +
+            '<p class="rp-top-s">' + topP.vendusPayants + ' vendu' + (topP.vendusPayants > 1 ? "s" : "") + ' · ' + euro(topP.recette) + '</p></div>';
         }
 
         // Ventes par produit (préparations en sous-lignes)
